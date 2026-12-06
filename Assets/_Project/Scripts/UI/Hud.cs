@@ -17,6 +17,7 @@ namespace BillionBananas.UI
         public TMP_Text SoldText;
         public TMP_Text PromptText;
         public TMP_Text SaleText;
+        public TMP_Text BucketText;
         public Image ChargeFill;
         public GameObject ChargeRoot;
         public float SaleFadeTime = 1.2f;
@@ -24,6 +25,7 @@ namespace BillionBananas.UI
         private string _lastPrompt;
         private double _recentSale;
         private float _saleTime = -10f;
+        private Bucket _shownBucket;
 
         private void OnEnable()
         {
@@ -44,6 +46,23 @@ namespace BillionBananas.UI
                 Session.Upgrades.Changed -= RefreshCounters;
             }
             if (SellBox != null) SellBox.Sold -= OnSold;
+            WatchBucket(null);
+        }
+
+        private void WatchBucket(Bucket bucket)
+        {
+            if (_shownBucket == bucket) return;
+            if (_shownBucket != null) _shownBucket.Changed -= RefreshBucket;
+            _shownBucket = bucket;
+            if (_shownBucket != null) _shownBucket.Changed += RefreshBucket;
+            if (BucketText != null) BucketText.gameObject.SetActive(_shownBucket != null);
+            RefreshBucket();
+        }
+
+        private void RefreshBucket()
+        {
+            if (_shownBucket == null || BucketText == null) return;
+            BucketText.text = "Kova: " + NumberFormat.Grouped(_shownBucket.Count) + " / " + NumberFormat.Grouped(_shownBucket.Capacity);
         }
 
         private void RefreshCounters()
@@ -78,6 +97,7 @@ namespace BillionBananas.UI
                 bool charging = Hands.IsCharging;
                 if (ChargeRoot != null && ChargeRoot.activeSelf != charging) ChargeRoot.SetActive(charging);
                 if (charging && ChargeFill != null) ChargeFill.fillAmount = Hands.Charge01;
+                if (Hands.HeldBucket != _shownBucket) WatchBucket(Hands.HeldBucket);
             }
 
             if (SaleText != null)

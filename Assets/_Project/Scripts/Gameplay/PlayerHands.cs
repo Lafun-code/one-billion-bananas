@@ -13,6 +13,10 @@ namespace BillionBananas.Gameplay
         public const string PromptHolding = "Sol tık basılı tut: fırlat  ·  Sağ tık: bırak";
         public const string PromptCharging = "Bırak: fırlat!";
         public const string PromptPileEmpty = "Yığın bitti!";
+        public const string PromptBucketFill = "Sol tık: kovayı doldur";
+        public const string PromptBucketFull = "Kova dolu — tezgâha götür";
+        public const string PromptBucketEmpty = "Sol tık: kovayı tezgâha boşalt";
+        public const string PromptBucketHolding = "E / Sağ tık: kovayı bırak";
 
         public InputActionAsset Actions;
         public Camera Cam;
@@ -28,6 +32,8 @@ namespace BillionBananas.Gameplay
         public float MinThrowForce = 2f, MaxThrowForce = 12f;
         public float ChargeTime = 1f;
         public LayerMask InteractMask = Physics.DefaultRaycastLayers;
+        [Tooltip("Held bucket position relative to HoldAnchor.")]
+        public Vector3 BucketHoldOffset = new Vector3(0.3f, -0.62f, 0.45f);
 
         private readonly List<Banana> _held = new List<Banana>();
         private readonly List<Banana> _spawnBuffer = new List<Banana>();
@@ -40,6 +46,7 @@ namespace BillionBananas.Gameplay
         public float Charge01 { get; private set; }
         public int HeldCount => _held.Count;
         public bool IsCharging => _charging;
+        public Bucket HeldBucket { get; private set; }
 
         /// <summary>What the crosshair is on this frame (may be null).</summary>
         public RaycastHit? LookHit { get; private set; }
@@ -90,6 +97,7 @@ namespace BillionBananas.Gameplay
             Banana lookBanana = null;
             BananaPile lookPile = null;
             IInteractable lookInteractable = null;
+            SellBox lookSellBox = null;
             if (LookHit.HasValue)
             {
                 var col = LookHit.Value.collider;
@@ -97,6 +105,14 @@ namespace BillionBananas.Gameplay
                 if (b != null && !b.IsHeld && !b.IsSold) lookBanana = b;
                 lookPile = col.GetComponentInParent<BananaPile>();
                 lookInteractable = col.GetComponentInParent<IInteractable>();
+                lookSellBox = col.GetComponentInParent<SellBox>();
+                if (lookSellBox == null) lookSellBox = col.transform.root.GetComponentInChildren<SellBox>();
+            }
+
+            if (HeldBucket != null)
+            {
+                UpdateWithBucket(lookPile, lookSellBox, lookInteractable);
+                return;
             }
 
             bool hasRoom = _held.Count < CarryCapacity;
@@ -121,6 +137,56 @@ namespace BillionBananas.Gameplay
             if (_drop.WasPressedThisFrame() && _held.Count > 0) ReleaseAll(Vector3.zero, 0f);
 
             CurrentPrompt = PickPrompt(hasRoom, lookBanana, lookPile, lookInteractable);
+        }
+
+        private void UpdateWithBucket(BananaPile lookPile, SellBox lookSellBox, IInteractable lookInteractable)
+        {
+            Charge01 = 0f;
+            _charging = false;
+            var bucket = HeldBucket;
+
+            if (_interact.WasPressedThisFrame())
+            {
+                if (lookInteractable != null && !(lookInteractable is Bucket)) lookInteractable.Interact(this);
+                else DropBucket();
+            }
+            else if (_drop.WasPressedThisFrame()) DropBucket();
+            else if (_grab.WasPressedThisFrame())
+            {
+                if (lookPile != null) bucket.Fill(Session, bucket.Capacity - bucket.Count);
+                else if (lookSellBox != null) bucket.EmptyInto(lookSellBox);
+            }
+
+            if (HeldBucket == null) { CurrentPrompt = ""; return; }
+            if (lookPile != null)
+                CurrentPrompt = Session != null && Session.Economy.PileRemaining == 0 ? PromptPileEmpty
+                    : bucket.Count < bucket.Capacity ? PromptBucketFill : PromptBucketFull;
+            else if (lookSellBox != null && bucket.Count > 0) CurrentPrompt = PromptBucketEmpty;
+            else if (lookInteractable != null && !(lookInteractable is Bucket)) CurrentPrompt = lookInteractable.Prompt;
+            else CurrentPrompt = PromptBucketHolding;
+        }
+
+        /// <summary>Picks up a bucket; bananas in hand are dropped first.</summary>
+        public void PickUpBucket(Bucket bucket)
+        {
+            if (bucket == null || HeldBucket != null || bucket.IsHeld) return;
+            DropAll();
+            HeldBucket = bucket;
+            bucket.SetHeld(true, HoldAnchor);
+            bucket.transform.localPosition = BucketHoldOffset;
+            bucket.transform.localRotation = Quaternion.identity;
+        }
+
+        /// <summary>Puts the held bucket down in front of the player; it keeps its contents.</summary>
+        public void DropBucket()
+        {
+            var bucket = HeldBucket;
+            if (bucket == null) return;
+            HeldBucket = null;
+            bucket.SetHeld(false, null);
+            bucket.transform.SetPositionAndRotation(
+                transform.position + transform.forward * 0.9f + Vector3.up * 0.6f,
+                Quaternion.Euler(0f, transform.eulerAngles.y, 0f));
         }
 
         private string PickPrompt(bool hasRoom, Banana lookBanana, BananaPile lookPile, IInteractable interactable)

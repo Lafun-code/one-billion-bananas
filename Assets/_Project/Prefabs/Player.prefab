@@ -309,3 +309,4 @@ MonoBehaviour:
   InteractMask:
     serializedVersion: 2
     m_Bits: 4294967291
+  BucketHoldOffset: {x: 0.3, y: -0.62, z: 0.45}
