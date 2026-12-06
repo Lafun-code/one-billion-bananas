@@ -1,9 +1,10 @@
 # GDD — 1 Billion Bananas
 
 ## Fikir (tek cümle)
-Maymunların yönettiği bir muz şirketi seni muz görevlisi olarak işe alır; sahildeki 1 milyar muzluk yığını satıp kazandığın parayla upgrade alarak yığını eritirsin.
+Ada krallığı Bananapetria'ya tutsak olarak getirilen bir maymunsun; kibirli Muz Kralı Petra, sahildeki 1 milyar muzun tamamını Kraliyet Çukuru'na atarsan özgür kalacağını vaat ediyor. Neden çukur, kimse bilmiyor. Detay: [[Hikaye/Oyun Hikayesi]].
 
 ## Dokümanlar
+- [[Hikaye/Oyun Hikayesi|Hikâye]] — Bananapetria, Muz Kralı Petra, çukurun sırrı
 - [[Design/Oynanis|Oynanış]] — döngü, kademeler, upgrade ağacı, harita, final/prestige
 - [[Design/Art Design|Art Design]] — low-poly stil, palet, asset kuralları
 - [[Tech/Optimizasyon|Optimizasyon]] — 1 milyar muzu nasıl gösteririz, fizik bütçesi
@@ -30,8 +31,9 @@ Maymunların yönettiği bir muz şirketi seni muz görevlisi olarak işe alır;
 | Ölçek | Muz ≈46 cm (gerçek boyun ×2,2), yığın 15 m yarıçap / 10 m yükseklik |
 | Çevre asset'leri | Hazır itch.io paketleri ([[Assets/Tropikal Assetler]]); ağaç/bitki koddan üretilmez |
 | Büyük yığın | Mantıksal sayı + görsel yığın; fizikli muzlar sınırlı havuz |
+| Hikâye | Bananapetria ada krallığı, Muz Kralı Petra; oyuncu tutsak bir maymun, 1 milyar muz çukura → özgürlük (eski "maymun şirketi" fikrinin yerine). Mekanikler aynı, terimler [[Hikaye/Oyun Hikayesi]]'ndeki tabloya göre değişecek |
 
 ## Açık sorular
-- [ ] Şirket adı
+- [ ] Hikâye açık soruları (ton, para birimi adı, çukurun sırrı): [[Hikaye/Oyun Hikayesi]]
 - [ ] Muz türleri genişletilsin mi (şimdilik normal / altın / ezik)
 - Diğerleri ilgili dokümanların sonunda.

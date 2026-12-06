@@ -4,7 +4,7 @@
 > Durum: taslak v0.1. Kararlar netleştikçe burası güncellenir, ilerleme [[Devlog/2026-12-06|Devlog]]'a yazılır.
 
 ## 1. Özet
-Tropik bir plajda, maymunların işlettiği bir muz şirketinde "muz tezgahtarı" olarak çalışıyoruz. Oyuncunun önünde 1 milyar muzluk dev bir yığın var. Görsel dil: **low-poly, canlı renkli, düz (flat) renkler, hafif toon gölgeleme**. Ana kısıt: **binlerce fizikli muz** ekranda ucuza çizilebilmeli ([[Tech/Optimizasyon]]).
+Tropik ada krallığı Bananapetria'da, Muz Kralı Petra'nın tutsağı bir maymun olarak muzları Kraliyet Çukuru'na taşıyoruz ([[Hikaye/Oyun Hikayesi]]; eski "maymun şirketi" fikrinin yerine). Oyuncunun önünde 1 milyar muzluk dev bir yığın var. Görsel dil: **low-poly, canlı renkli, düz (flat) renkler, hafif toon gölgeleme**. Ana kısıt: **binlerce fizikli muz** ekranda ucuza çizilebilmeli ([[Tech/Optimizasyon]]).
 
 ## 2. Stil sütunları
 1. **Okunabilirlik > detay.** Muz, para, tezgah, upgrade noktaları 20 m'den bile tanınmalı. Silüet önce, doku sonra.
@@ -48,7 +48,8 @@ Tüm renkler sRGB hex; Unity'de linear color space'te doğru girilmeli. Palet ay
 | Kaya | `#8A8478` / gölge `#5E5A52` |
 | Ahşap (kulübe/tezgah) | `#C58B52` / koyu `#8B5A32` |
 
-### Şirket markası ("Monkey Banana Co." — geçici)
+### Kraliyet markası (eski: "Monkey Banana Co.")
+> Hikâye değişti: marka artık Petra'nın krallığı (taç, fermanlar, portreler). Renkler şimdilik aynı; kraliyet için altın/mor vurgu eklenebilir (açık soru).
 | Rol | Hex |
 |---|---|
 | Marka ana (maymun kahvesi-turuncu) | `#E8622C` |
@@ -131,6 +132,7 @@ Genişleme prensibi: her alan upgrade'i ile **yeni zemin parçası + yeni tesis*
 
 ## 8. Maymun karakterleri
 Sadece atmosfer: gezinir, bir şeylere oturur, tepki verir/yorum yapar; mekanik rolü yok. (bkz. [[Design/Oynanis]])
+> Hikâye ([[Hikaye/Oyun Hikayesi]]): oyuncu da bir maymun. NPC'ler: tutsak işçi maymunlar, uyuklayan muhafızlar, Ustabaşı, ve Muz Kralı Petra (öneri: dev taçlı, pelerinli bir babun).
 - **Poligon:** ~600–1200 üçgen, tek materyal, düz renk (kahve/tan/koyu gri kürk + krem yüz).
 - **Oran:** büyük kafa, geniş gülümseme, büyük gözler (yazılımla "bakış" kontrolü); kuyruk belirgin.
 - **Varyantlar:** 3-4 renk/aksesuar kombinasyonu (şapka, kravat, gözlük, yönetici yaka kartı) — aynı mesh/rig.
@@ -138,10 +140,11 @@ Sadece atmosfer: gezinir, bir şeylere oturur, tepki verir/yorum yapar; mekanik 
 - **Animasyon seti (minimum):** Idle (2 varyasyon), Walk, Run, Sit/Idle-sit, Wave/tepki, Zıplama-sevinç, Şaşkınlık, Muz-ye. Toplam ~8 klip, kısa döngüler.
 - **Tepki sistemi:** Konuşma baloncuğu (emoji + kısa metin) ya da sesli "ooh/aah". Para/rekor/upgrade anlarında koro tepkisi.
 - **LOD/performans:** 10–20 maymun aynı anda; GPU skinning, uzakta animasyon düşürme/cull.
-- **Şef maymun:** "Patron" — daha büyük, takım elbise ve şirket rengi; hikâyeyi/görevleri verir.
+- **Ustabaşı (eski "Patron"):** daha büyük, kraliyet rozeti; görevleri verir, aletleri satar.
+- **Muz Kralı Petra:** en büyük ve en süslü maymun; dev taç, pelerin. Oyuncu onu çoğunlukla uzaktan, balkonda ya da portrelerde görür.
 
 ## 9. Oyuncu görünümü (FPS view model)
-- **Eller:** İnsan (nötr) ya da maymun-benzeri eller; **şirket üniforması** kolları: marka turuncusu gömlek/yelek `#E8622C`, krem manşet, muz logosu rozeti.
+- **Eller:** **Maymun elleri** (oyuncu bir maymun, [[Hikaye/Oyun Hikayesi]]); kolda tutsak işçi kıyafeti: yama yapılmış iş yeleği + numaralı bez rozet. (Eski not: şirket üniforması, marka turuncusu `#E8622C`.)
 - **Poligon:** ~1500–2500 üçgen kol+el; sadece FP kamerada çizilir (ayrı layer / render ayrımı).
 - **Animasyon:** Idle, kavra, taşı (iki el), fırlat, kova/el arabası tutma, kazma/toplama, yürüme sallanması. Hafif sway/bob.
 - **Co-op ayrımı:** Üniforma yelek/şapka/eldiven rengi oyuncuya göre değişir (bkz. §3). Dışarıdan görünen karakterin düşük poligon tam gövde modeli (~1500 üçgen) ve şapkası vardır; FP view model ile dışarıdan görünen model farklı mesh.
@@ -200,7 +203,7 @@ Assets/_Project/
 Kurallar: İngilizce, PascalCase, boşluksuz; varyantlar sonek (`_A`, `_B`, `_LOD0`). Birim: 1 Unity birimi = 1 m; modeller (0,0,0) tabanlı pivot (muz hariç: kütle merkezi). Import: Read/Write kapalı (heap mesh hariç ihtiyaca göre), mesh compression orta, Generate Lightmap UVs yalnız statik çevrede.
 
 ## 14. Açık sorular
-- [ ] Şirket adı: "Monkey Banana Co." geçici — son ad ve logo?
+- [x] ~~Şirket adı~~ → hikâye değişti: Bananapetria krallığı. Açık: krallık arması/logosu ve Petra'nın görünümü.
 - [ ] Oyuncu karakteri insan mı, maymun mu, nötr eller mi? (FP eller + co-op dış görünüm)
 - [ ] Final sahnesi nasıl görünür? (yığın bitti → maymunlar kutlama, şirket genişlemesi, gün batımı?) Prestige sonrası görsel sıfırlama/ödül (altın şapka? yeni palet?)
 - [ ] Gün/gece ya da hava durumu değişimi olacak mı? (başta hayır varsayıldı)

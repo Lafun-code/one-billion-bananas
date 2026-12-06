@@ -8,6 +8,7 @@ Fizikli 3D muz yığını + satış döngüsü üzerine kurulu bir oyun.
 
 ## Notlar
 - [[Design/GDD|Oyun Tasarım Dokümanı]]
+  - [[Hikaye/Oyun Hikayesi|Hikâye — Bananapetria]]
   - [[Design/Oynanis|Oynanış]]
   - [[Design/Art Design|Art Design]]
   - [[Tech/Optimizasyon|Optimizasyon]]

@@ -3,19 +3,21 @@
 > Bağlantılar: [[Design/GDD]] · [[Design/Art Design]] · [[Tech/Optimizasyon]] · [[Tech/Online]]
 
 ## Konsept
-Maymunların yönettiği bir muz şirketi seni **muz görevlisi** olarak işe alıyor. Tropik bir sahilde, kum zeminde, önünde **1.000.000.000 muzluk dev bir yığın** var. Muzları satış yerine götürüp satıyorsun; kazandığın parayla upgrade ağacından yeni aletler, otomasyon ve tesisler alıyorsun. Hedef: yığının tamamını, yani **1 milyar muzu satmak**.
+Ada krallığı **Bananapetria**'ya tutsak olarak getirilmiş bir **maymunsun**. Kibirli **Muz Kralı Petra**, sahildeki **1.000.000.000 muzluk dev yığının** tamamı **Kraliyet Çukuru**'na atılınca özgür kalacağını vaat ediyor; nedenini kimse bilmiyor ([[Hikaye/Oyun Hikayesi]]). Muzları çukura taşıyıp atıyorsun; çukur her muz için ödeme yapıyor ve bununla upgrade ağacından yeni aletler, otomasyon ve tesisler alıyorsun. Hedef: **1 milyar muzun hepsini çukura atmak**.
+
+> **Terim notu (2026-12-06):** Aşağıdaki bölümler henüz eski "şirket" diliyle yazılı; mekanikler aynı. Karşılıklar: satış tezgâhı → Kraliyet Çukuru, para → Muz Fişi (öneri), Şirket Terminali → Kraliyet Ambarı, "satılan muz" → "çukura atılan". Tablo: [[Hikaye/Oyun Hikayesi#Ekonomi ve hikâye uyumu]].
 
 - **Kamera:** 1. şahıs (FPS)
 - **Oyuncu:** 1–4 kişi coop (online sonra — bkz. [[Tech/Online]]); önce tek oyunculu
 - **Platform:** PC (Steam), klavye-fare; gamepad sonra
 - **Harita:** Tek sahil haritası; upgrade'lerle alan büyür, tesisler eklenir
-- **Maymunlar:** Sadece atmosfer — dolaşır, tepki verir, mekanik yükü yok
+- **Maymunlar:** Oyuncu da bir maymun; diğer tutsak maymunlar ve muhafızlar atmosfer — dolaşır, tepki verir, mekanik yükü yok
 - **Uzun vade:** 1 milyar = final sahnesi → prestige ile yeniden başla
 
 ## Oyunun hissi (sütunlar)
 1. **Elle yapılan iş tatmini** — başta tek tek muz taşımak bilerek yavaş ve fiziksel; her upgrade bu zahmeti hissedilir şekilde azaltır.
 2. **Sayının büyümesi** — "1 → 1.000 → 1.000.000 → 1.000.000.000" tırmanışı oyunun omurgası. Yığının gözle görülür şekilde küçülmesi ödül.
-3. **Absürt şirket mizahı** — ciddi bir şirket gibi davranan maymunlar, takım elbiseli maymun tabelaları, "Çalışan Ayın Muzcusu" panosu.
+3. **Absürt krallık mizahı** — kendini çok önemli sanan Muz Kralı Petra, saçma fermanlar, her yerde Petra portresi, propaganda posterleri ("Çukur mutluluktur!"), uyuklayan muhafızlar.
 4. **Coop kaosu** — muz fırlatmak, birbirine çarpmak, aynı el arabasını itmek eğlenceli olmalı.
 
 ## Çekirdek döngü
@@ -131,6 +133,7 @@ Tek harita, başlangıçta küçük; **Tesis** upgrade'leri ile kademeli açıl�
 Coop'ta süre kısalır (ortak cüzdan, paralel taşıma), ama maliyetler oyuncu sayısıyla hafif ölçeklenebilir (öneri, açık soru).
 
 ## Final ve prestige
+- **Hikâye notu:** final sahnesi çukurun sırrını açar, prestige için "Kurtarıcı" önerisi: [[Hikaye/Oyun Hikayesi#Final ve prestige (öneri)]].
 - **Final:** son muz satıldığında yığının olduğu yer boş kum; maymun CEO helikopter/tekneyle gelir, kısa komik sahne, "Ayın Muzcusu" plaketi. İstatistik ekranı (toplam süre, en çok fırlatılan muz, altın muz sayısı...).
 - **Prestige — "Terfi":** yeni bir sahil vardiyası başlar, yığın yeniden 1 milyar. Kazanılan **Şirket Hissesi** kalıcı çarpan verir (ör. +%25 akış veya değer, seçmeli). Bir sonraki tur daha hızlı biter (hedef: 2. tur ~%50 süre).
 - Prestige'de kozmetik ödüller: üniforma renkleri, şapkalar, el modeli skin'leri.
@@ -149,7 +152,7 @@ Coop'ta süre kısalır (ortak cüzdan, paralel taşıma), ama maliyetler oyuncu
 → "İlk 10 dakika eğlenceli mi?" sorusunu cevaplamak yeterli.
 
 ## Açık sorular
-- [ ] Şirketin adı? (geçici: "Monkey Banana Co.")
+- [x] ~~Şirketin adı~~ → hikâye değişti: Bananapetria krallığı ([[Hikaye/Oyun Hikayesi]])
 - [ ] Coop'ta maliyetler oyuncu sayısıyla ölçeklensin mi?
 - [ ] Gece/gündüz döngüsü (sadece görsel) olsun mu?
 - [ ] Oyuncunun düşüp kalkması / stamina gibi ceza mekanikleri olsun mu, yoksa tamamen rahat mı?
