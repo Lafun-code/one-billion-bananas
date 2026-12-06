@@ -20,12 +20,13 @@
 | Çukurun sırrı | **Petra'nın gizli muz imparatorluğu** (karar 2026-12-06): çukur yeraltı boru hattına açılır, Petra muzları gizlice dünyaya satar |
 | Oyuncunun statüsü | **Köle** (karar 2026-12-06); oyun içinde de bu kelime kullanılır |
 | Para birimi | **Muz Coin** (karar 2026-12-06): çukura atılan her muz için ödenir |
-| Final | **Petra sözünü tutmaz ve bizi idam ettirir** (karar 2026-12-06) |
+| Final | **Petra sözünü tutmaz; muhafızlar oyuncuyu çukura atar** (karar 2026-12-06) |
+| Petra'nın yeri | İş alanında, çukurun yanında tahtında; altın taç, iki muhafız |
 | Prestige | **"Yeni Köle"** (karar 2026-12-06): yeni gemi yeni bir maymun getirir, önceki kölenin efsanesi kalıcı "Efsane" çarpanı verir |
 
 ## Karakterler
 - **Oyuncu.** Adı yok, numarası var (öneri: yakasında "No. 1.000.000.001" gibi şaka bir numara). Co-op'ta her maymunun rengi farklı ([[Design/Art Design]] §3 oyuncu renkleri aynen kullanılabilir).
-- **Muz Kralı Petra.** Kibirli, sesi yüksek, kendini çok önemli sanan bir hükümdar. Her yerde portresi ve heykeli var. Oyuncu onu çoğunlukla uzaktan görür (saray balkonu, devasa portreler, megafon duyuruları). **Öneri:** Petra da bir maymun olsun (ör. renkli yüzlü bir babun; dev taç, abartılı pelerin). Böylece "maymunların maymuna hizmeti" mizahı oluşur ve mevcut maymun rig'i yeniden kullanılabilir.
+- **Muz Kralı Petra.** Kibirli, sesi yüksek, kendini çok önemli sanan bir hükümdar. **İş alanında, çukurun yanındaki yüksek platformda tahtında oturur; başında altın taç, iki yanında iki muhafız** (karar 2026-12-06). Oyuncu onu her an görebilir; Petra başını çevirip oyuncuyu izler ve yorum yapar. **Öneri:** Petra da bir maymun olsun (ör. renkli yüzlü bir babun; dev taç, abartılı pelerin). Böylece "maymunların maymuna hizmeti" mizahı oluşur ve mevcut maymun rig'i yeniden kullanılabilir.
 - **Ustabaşı (öneri adı: "Kabuk").** Eski "Patron/şef maymun" rolü. Görev verir, aletleri satar, Petra'nın emirlerini abartılı bir ciddiyetle iletir. Oyuncuya en yakın NPC.
 - **Diğer köle maymunlar.** Atmosfer: çalışır, söylenir, aşama geçişlerinde sevinir, söylentileri fısıldar ("Çukurun dibinde bir şey varmış…").
 - **Kraliyet muhafızları (öneri).** Tembel, uyuklayan, muzlarla rüşvet alan bekçiler. Tehdit değil, mizah unsuru.
@@ -57,25 +58,50 @@ Alternatif **(B):** para hiç yok; aletler aşama ödülü olarak verilir. Bu, u
 2. **Uyuyan dev.** Çukurun dibinde uyuyan dev bir yaratık var; Petra onu muzla doyuruyor ki uyanmasın. Son muzla yaratık tok ve mutlu uyanır, Petra'yı kovalar. Daha masalsı ve komik, ama mekaniklere bağı zayıf.
 3. **Batan ada.** 1 milyar muz adayı batırıyor, çukur bir tahliye deliği. Petra bunu kibrinden saklıyor. İyi bir "aşama = ada yükseliyor" görseli verir, ama harita teknik olarak değişmeli.
 
-## Aşamalarla anlatım (yeni yığın aşamaları sistemiyle)
-Yığın aşamaları ([[Tech/Optimizasyon]] L1, `PileStages`) zaten bir kutlama anı üretiyor. **Öneri:** her aşama bir hikâye anı olsun. Kısa, altyazılı bir Petra duyurusu ve çevrede küçük bir değişiklik. İpuçları seçilen sırra (boru hattı + gizli ihracat) doğru birikir:
+## Hikâye akışı (karar 2026-12-06)
+Hikâye, oyuncunun muzları çukura attıkça ilerler. İki tetikleyici var: **yığın aşamaları** (`PileStages`, %90 … son muz) ve **yeni kademe açılışları** (kova, el arabası, konveyör, maymun ekipleri, muz topu, boru hattı). Her anda: Petra'nın tahtından kısa, altyazılı bir lafı + çevrede bir değişiklik. Kontrol oyuncudan hiç alınmaz (final hariç).
 
-| Aşama | Hikâye anı |
-|---|---|
-| %100 | Gemi iner, Petra balkondan fermanı okur, Ustabaşı ilk muzu eline verir. |
-| %90 | Petra: "Fena değil, tembeller!" Çukurdan uzak bir makine uğultusu duyulur. |
-| %75 | Ufukta Petra'nın bayraklı kargo gemileri belirir. |
-| %50 | Bir köle maymun çukura düşer ve kaybolur; söylentiler başlar. |
-| %25 | Çukur kenarında taçlı muz kasası bulunur ("İhracat malıdır"). |
-| %10 | Petra telaşlanır, fermanın süresini uzatmaya çalışır. |
-| %1 | Muhafızlar taraf değiştirir, maymunlar fısıldaşır. |
-| Son muz | Herkes susar; son muz yığının tepesinde parlıyor. |
-| Bitti | Sır açığa çıkar → final sahnesi. |
+**Petra iş alanında:** Muz Kralı Petra, çukurun yanında yüksek bir platformdaki **tahtında oturur**; başında **altın taç**, iki yanında **iki muhafız**. Oyuncu her zaman onu görebilir; Petra da oyuncuyu izler, başını çevirir, yorum yapar. Ton: komik ama hafif gerçekçi (abartılı ama sahici oranlar, ciddi yüz ifadeleri, saçma sözler).
 
-## Final ve prestige
-- **Final (karar 2026-12-06):** son muz çukura düşer; çukurun altındaki boru hattı ve Petra'nın kargo gemileri açığa çıkar. Köle özgürlüğünü ister, **Petra sözünü tutmaz ve onu idam ettirir** — sırrını bilen kimse kalmamalı. Ardından istatistik ekranı ([[Design/Oynanis]] "Final ve prestige").
-- **Öneri (idam sahnesi):** idam, çukura atılmak olsun: 1 milyar muzu attığın çukura son olarak sen atılırsın. Kamera boru hattından aşağı kayar, ekran kararır. Sert ama oyunun kendi diliyle; kan yok.
-- **Prestige "Yeni Köle" (karar 2026-12-06):** yeni bir gemi yeni bir maymun getirir, yığın yine 1 milyar. Önceki kölenin efsanesi (duvar yazıları, köle kulübesinde bir anıt, fısıldanan hikâye) kalıcı bir çarpan verir, ör. **"Efsane"** puanı. Her tur ipuçları daha erken gelir; ileride gizli bir "isyan" sonu açılabilir (açık soru). Çarpan mekaniği eski "Şirket Hissesi" ile aynı (ör. +%25 akış veya değer, seçmeli; 2. tur ~%50 süre).
+### Perde 1 — "Hoş geldin, köle" (%100 → %75; el, kova)
+| Tetik | Petra / olay | Dünyada |
+|---|---|---|
+| Başlangıç | Gemi iner. Petra tahtından: "Bir milyar muz. Hepsi o çukura. Bitince özgürsün. Kral sözü!" Ustabaşı ilk muzu eline verir. | Muhafızlar sırıtır. |
+| İlk muz çukura | Petra alkışlar: "Bir! Kalan… çok." | Çukurdan derinden bir "tak-tak" makine sesi. |
+| Kova açılır | "Kova mı? Lüks. Peki." | Ustabaşı kovayı fırlatıp verir. |
+| %90 | "Fena değil, tembel." | Makine sesi belirginleşir; çukurun kenarı titrer. |
+
+### Perde 2 — "Çukurun sesi" (%75 → %25; el arabası, konveyör)
+| Tetik | Petra / olay | Dünyada |
+|---|---|---|
+| %75 | Petra gözünü ufka diker, gülümser. | Ufukta Petra bayraklı ilk **kargo gemisi** belirir. |
+| El arabası açılır | "Tekerlek! Atalarımız tekerleği icat ettiğinde…" (muhafızlar uyur) | — |
+| %50 | Bir köle maymun çukura düşer, çığlığı uzakta yankılanır, sonra sessizlik. Petra: "Kaza. Çalışmaya devam." | Maymunlar fısıldaşmaya başlar (konuşma baloncukları). |
+| Konveyör açılır | "Makineler! Daha hızlı, daha… sadık." | Konveyörün ucu çukura değil, **çukurun yanındaki gizli kapağa** iner. |
+| %25 | Çukur kenarında taçlı bir muz kasası bulunur: "İHRACAT MALIDIR — PETRA A.Ş." Petra öksürür: "Eski kasa." | Gemi sayısı artar. |
+
+### Perde 3 — "Kralın ticareti" (%25 → son muz; maymun ekipleri, muz topu, boru hattı)
+| Tetik | Petra / olay | Dünyada |
+|---|---|---|
+| Maymun ekipleri | "Daha çok köle, daha çok… mutluluk." | Yeni gemilerle yeni maymunlar gelir. |
+| %10 | Petra telaşlanır, fermanı "yeniden yorumlamaya" başlar: "Bir milyar… *net* bir milyar demiştim." | Muhafızlar oyuncuya daha yakın durur. |
+| Muz topu | Top, muzları doğrudan ufuktaki gemilere fırlatır — artık gizlenemiyor. Petra: "Bu… pazarlama." | Gemiler muzlarla dolar. |
+| Boru hattı | Çukurun altındaki boru hattı görünür hâle gelir; muzlar oradan gemilere akar. | Çukurun dibinde ışıklar. |
+| %1 | Muhafızlardan biri oyuncuya kaş göz eder, diğeri kılıcını parlatır. | Maymunlar sessizleşir. |
+| Son muz | Herkes susar. Son muz yığının tepesinde parlar. Petra ayağa kalkar. | Müzik kesilir. |
+
+### Final — idam: oyuncu çukura atılır (karar 2026-12-06)
+1. Oyuncu son muzu çukura atar. Boru hattının sesi durur.
+2. Petra tahtından yavaşça alkışlar: "Bir milyar. Tebrikler." Oyuncu özgürlüğünü ister.
+3. Petra: "Özgürlük mü? Sırrımı bilen kimse bu adadan çıkamaz. Muhafızlar!"
+4. **Kontrol alınır.** İki muhafız oyuncuyu kollarından tutar, çukurun kenarına taşır.
+5. Petra: "Bir milyar birinci muz." Oyuncu çukura atılır.
+6. Kamera düşer: boru hattından aşağı kayar, muzların akıp gittiği kargo gemilerini görür, ekran kararır. Kan yok.
+7. Siyah ekranda: **"1.000.000.000 muz. 1 köle."** → istatistik ekranı.
+8. Uzaktan gemi düdüğü → **Yeni Köle** (prestige).
+
+### Petra'nın lafları (bark listesi, öneri)
+Kısa, tekrar etmeyen, olaylara bağlı: muz çukura girince ("Güzel."), ıska ("Kör müsün?"), altın muz ("O benim!"), yere düşen muz ("İsraf!"), uzun süre boş durma ("Muzlar kendini atmıyor."), oyuncu tahta bakınca ("Ne bakıyorsun?"). Ses: anlamsız kibirli "maymunca" mırıltı + altyazı.
 
 ## Nasıl anlatılır (FPS, az metin)
 - **Ara sahne yok ya da çok kısa.** Hikâye oyuncunun elinden kontrolü almaz; duyurular oynarken altyazıyla gelir.
@@ -93,7 +119,7 @@ Yığın aşamaları ([[Tech/Optimizasyon]] L1, `PileStages`) zaten bir kutlama 
 - [x] Para birimi → Muz Coin (öneri A: çukur ödeme yapar)
 - [x] Çukurun sırrı → 1: Petra'nın gizli muz imparatorluğu
 - [x] Final → Petra sözünü tutmaz, köleyi idam ettirir
-- [ ] İdam nasıl gösterilir? (öneri: oyuncu çukura atılır)
+- [x] İdam → oyuncu muhafızlarca çukura atılır
 - [ ] Petra ne? (maymun / babun / başka bir hayvan / insan)
 - [x] Prestige → "Yeni Köle" + "Efsane" çarpanı
 - [ ] Birkaç turdan sonra gizli bir isyan / iyi son açılsın mı?
