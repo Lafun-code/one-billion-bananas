@@ -211,5 +211,42 @@ namespace BillionBananas.Tests
             Vector3 toWb = wb.transform.position - playerGo.transform.position;
             Assert.Greater(Vector3.Dot(toWb, playerGo.transform.forward), 0.5f, "released in front of the player");
         }
+        [UnityTest]
+        public IEnumerator BeachScene_UnlockFillAndSellAtRamp()
+        {
+            _rig.Destroy();
+            yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("Beach_Prototype");
+            yield return null;
+            var session = Object.FindAnyObjectByType<GameSession>();
+            var wb = Object.FindAnyObjectByType<Wheelbarrow>(FindObjectsInactive.Include);
+            Assert.IsNotNull(wb, "scene has a wheelbarrow");
+            Assert.IsFalse(wb.gameObject.activeSelf, "hidden until bought");
+
+            for (int i = 0; i < 10; i++) session.Debug_AddMoney1000();
+            foreach (var id in new[] { "carry", "carry", "bucket", "bucket_capacity", "wheelbarrow" })
+                Assert.IsTrue(session.RequestBuyUpgrade(session.FindUpgrade(id)), id);
+            Assert.IsTrue(wb.gameObject.activeSelf, "unlocked by the wheelbarrow upgrade");
+            Assert.AreEqual(500L, wb.Capacity);
+
+            var hands = Object.FindAnyObjectByType<PlayerHands>();
+            wb.Interact(hands);
+            Assert.AreSame(wb, hands.HeldWheelbarrow);
+            Assert.AreEqual(500L, wb.Fill(session, 500));
+
+            // Walk onto the ramp platform: the pushed wheelbarrow (1.35 m ahead) ends up in the ramp trigger.
+            var ramp = Object.FindAnyObjectByType<SellRamp>();
+            var cc = hands.GetComponent<CharacterController>();
+            cc.enabled = false;
+            Vector3 target = ramp.transform.position - Vector3.forward * hands.WheelbarrowHoldOffset.z;
+            target.y = 0.55f;
+            hands.transform.SetPositionAndRotation(target, Quaternion.identity);
+            cc.enabled = true;
+            for (int i = 0; i < 6; i++) yield return new WaitForFixedUpdate();
+
+            var eco = session.Economy;
+            Assert.AreEqual(0L, wb.Count, "emptied at the ramp");
+            Assert.AreEqual(500L, eco.BananasSold);
+            Assert.AreEqual(EconomyState.TotalBananas, eco.PileRemaining + eco.BananasSold + eco.InFlight);
+        }
     }
 }
