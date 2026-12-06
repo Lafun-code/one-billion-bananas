@@ -1,3 +1,4 @@
+using System;
 using BillionBananas.Core;
 using UnityEngine;
 
@@ -17,7 +18,37 @@ namespace BillionBananas.Gameplay
         private EconomyState _economy;
         private UpgradeState _upgrades;
 
-        public EconomyState Economy => _economy ??= new EconomyState();
+        private readonly PileStageTracker _stage = new PileStageTracker();
+
+        public EconomyState Economy
+        {
+            get
+            {
+                if (_economy == null)
+                {
+                    _economy = new EconomyState();
+                    _economy.Changed += UpdatePileStage;
+                    UpdatePileStage();
+                }
+                return _economy;
+            }
+        }
+
+        /// <summary>Current visual pile stage (see <see cref="PileStages"/>); derived from the economy.</summary>
+        public int PileStage
+        {
+            get
+            {
+                _ = Economy;
+                return _stage.Stage;
+            }
+        }
+
+        /// <summary>(previous, current) whenever the visual stage changes, in either direction.</summary>
+        public event Action<int, int> PileStageChanged;
+
+        /// <summary>A stage reached for the first time this game — celebrate.</summary>
+        public event Action<int> PileStageReached;
         public UpgradeState Upgrades => _upgrades ??= new UpgradeState();
 
         public double CurrentBananaValue =>
@@ -30,6 +61,27 @@ namespace BillionBananas.Gameplay
         public void RequestSell(long count) => Economy.Sell(count, CurrentBananaValue);
 
         public bool RequestBuyUpgrade(UpgradeDefinition def) => Upgrades.TryBuy(def, Economy);
+
+        /// <summary>
+        /// Debug: sells bananas straight from the pile (no money) until the next visual stage.
+        /// Bound to F6 by <see cref="DebugKeys"/> and the Inspector context menu.
+        /// </summary>
+        [ContextMenu("Debug_NextPileStage")]
+        public void RequestDebugNextPileStage()
+        {
+            var e = Economy;
+            long n = PileStages.BananasToNextStage(e.PileRemaining, e.InFlight, e.BananasSold);
+            long taken = e.TakeFromPile(n);
+            e.Sell(taken, 0);
+        }
+
+        private void UpdatePileStage()
+        {
+            if (!_stage.Update(PileStages.StageFor(_economy), out int previous, out bool firstTime)) return;
+            if (previous < 0) return; // initial value, nothing changed for listeners
+            PileStageChanged?.Invoke(previous, _stage.Stage);
+            if (firstTime) PileStageReached?.Invoke(_stage.Stage);
+        }
 
         /// <summary>Prototype debug helper (Inspector context menu).</summary>
         [ContextMenu("Debug_AddMoney1000")]

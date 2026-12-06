@@ -22,11 +22,19 @@ namespace BillionBananas.UI
         public Image ChargeFill;
         public GameObject ChargeRoot;
         public float SaleFadeTime = 1.2f;
+        [Tooltip("Big banner shown when the pile reaches a new stage.")]
+        public TMP_Text StageText;
+        public float StageBannerTime = 3.2f;
+        [Tooltip("Counter pop on a sale: peak scale and duration.")]
+        public float CounterPopScale = 1.18f;
+        public float CounterPopTime = 0.22f;
 
         private string _lastPrompt;
         private double _recentSale;
         private float _saleTime = -10f;
         private ICarrier _shownCarrier;
+        private float _popAge = 10f;
+        private float _stageAge = 100f;
 
         private void OnEnable()
         {
@@ -34,8 +42,10 @@ namespace BillionBananas.UI
             {
                 Session.Economy.Changed += RefreshCounters;
                 Session.Upgrades.Changed += RefreshCounters;
+                Session.PileStageReached += OnStageReached;
             }
             if (SellBox != null) SellBox.Sold += OnSold;
+            if (StageText != null) StageText.gameObject.SetActive(false);
             RefreshCounters();
         }
 
@@ -45,6 +55,7 @@ namespace BillionBananas.UI
             {
                 Session.Economy.Changed -= RefreshCounters;
                 Session.Upgrades.Changed -= RefreshCounters;
+                Session.PileStageReached -= OnStageReached;
             }
             if (SellBox != null) SellBox.Sold -= OnSold;
             WatchCarrier(null);
@@ -72,7 +83,9 @@ namespace BillionBananas.UI
             var eco = Session.Economy;
             if (MoneyText != null)
                 MoneyText.text = NumberFormat.Money(eco.Money) + "   <size=60%>(muz başı " + NumberFormat.Money(Session.CurrentBananaValue) + ")</size>";
-            if (PileText != null) PileText.text = "Yığında kalan: " + NumberFormat.Grouped(eco.PileRemaining);
+            if (PileText != null)
+                PileText.text = "Yığında kalan: " + NumberFormat.Grouped(eco.PileRemaining)
+                                + "   <size=70%>(aşama " + PileStages.Label(Session.PileStage) + ")</size>";
             if (SoldText != null) SoldText.text = "Satılan: " + NumberFormat.Grouped(eco.BananasSold);
         }
 
@@ -83,6 +96,20 @@ namespace BillionBananas.UI
             _recentSale += count * Session.CurrentBananaValue;
             _saleTime = Time.time;
             SaleText.text = "+" + NumberFormat.Money(_recentSale);
+            _popAge = 0f;
+        }
+
+        private void OnStageReached(int stage)
+        {
+            if (StageText == null) return;
+            StageText.text = stage switch
+            {
+                PileStages.LastBanana => "Son muz kaldı!",
+                PileStages.Empty => "Yığın bitti!",
+                _ => "Yığın küçüldü: " + PileStages.Label(stage) + " kaldı!",
+            };
+            StageText.gameObject.SetActive(true);
+            _stageAge = 0f;
         }
 
         private void Update()
@@ -100,6 +127,25 @@ namespace BillionBananas.UI
                 if (charging && ChargeFill != null) ChargeFill.fillAmount = Hands.Charge01;
                 var carrier = Hands.HeldCarrier;
                 if (!ReferenceEquals(carrier, _shownCarrier)) WatchCarrier(carrier);
+            }
+
+            float dt = Time.unscaledDeltaTime;
+            if (_popAge < CounterPopTime && MoneyText != null)
+            {
+                _popAge += dt;
+                float k = Mathf.Clamp01(_popAge / CounterPopTime);
+                float s = 1f + (CounterPopScale - 1f) * Mathf.Sin(k * Mathf.PI) * (1f - 0.3f * k);
+                MoneyText.rectTransform.localScale = k >= 1f ? Vector3.one : new Vector3(s, s, 1f);
+            }
+
+            if (_stageAge < StageBannerTime && StageText != null)
+            {
+                _stageAge += dt;
+                float pop = BananaPileStager.EaseOutBack(Mathf.Clamp01(_stageAge / 0.35f));
+                StageText.rectTransform.localScale = new Vector3(pop, pop, 1f);
+                float fadeStart = StageBannerTime - 0.6f;
+                StageText.alpha = _stageAge < fadeStart ? 1f : Mathf.Clamp01((StageBannerTime - _stageAge) / 0.6f);
+                if (_stageAge >= StageBannerTime) StageText.gameObject.SetActive(false);
             }
 
             if (SaleText != null)

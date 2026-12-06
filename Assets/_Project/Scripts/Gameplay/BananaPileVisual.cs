@@ -32,6 +32,11 @@ namespace BillionBananas.Gameplay
         public bool CastShadows = true;
 
         private List<Matrix4x4>[] _groups;
+        private List<Matrix4x4>[] _drawGroups;
+        private int _drawFrame = -1;
+        private float _shapeScale = 1f;
+        private bool _single;
+        private Vector3 _drawScale = Vector3.one;
         private Mesh _fallbackMesh;
         private Bounds _worldBounds;
 
@@ -66,6 +71,45 @@ namespace BillionBananas.Gameplay
             }
         }
 
+        /// <summary>
+        /// Runtime size of the heap relative to the serialized Radius/Height (pile stages, Optimizasyon L1).
+        /// Instance count follows the surface area (scale²) so density stays the same. Rebuilds.
+        /// </summary>
+        public float ShapeScale => _shapeScale;
+
+        public void SetShapeScale(float scale)
+        {
+            _shapeScale = Mathf.Max(0f, scale);
+            _single = false;
+            Rebuild();
+        }
+
+        /// <summary>Only one banana, lying on top of a mound of the given height (the "last banana" stage).</summary>
+        public void SetSingleBanana(float topHeight)
+        {
+            _single = true;
+            _shapeScale = 0f;
+            Rebuild();
+            var rot = Quaternion.Euler(0f, 35f, 0f);
+            _groups[0].Add(transform.localToWorldMatrix *
+                           Matrix4x4.TRS(new Vector3(0f, topHeight, 0f), rot, Vector3.one * Scale));
+        }
+
+        /// <summary>
+        /// Visual-only scale about the pile base (x = horizontal, y = vertical), for stage transition tweens.
+        /// Does not move the instances used by <see cref="TryRemoveNearest"/>.
+        /// </summary>
+        public Vector3 DrawScale
+        {
+            get => _drawScale;
+            set
+            {
+                if (_drawScale == value) return;
+                _drawScale = value;
+                _drawFrame = -1;
+            }
+        }
+
         private void OnValidate()
         {
             if (isActiveAndEnabled) Rebuild();
@@ -78,19 +122,24 @@ namespace BillionBananas.Gameplay
             int perGroup = Count / groupCount + 1;
             for (int i = 0; i < groupCount; i++) _groups[i] = new List<Matrix4x4>(perGroup);
 
+            _drawGroups = null;
+            _drawFrame = -1;
+            float shape = Application.isPlaying ? _shapeScale : 1f;
+            int count = _single || shape <= 0f ? 0 : Mathf.Max(1, Mathf.RoundToInt(Count * shape * shape));
             var rng = new System.Random(Seed);
-            float R = Mathf.Max(0.01f, Radius), H = Mathf.Max(0.01f, Height);
+            float R = Mathf.Max(0.01f, Radius * shape), H = Mathf.Max(0.01f, Height * shape);
+            float ring = ScatterRing * Mathf.Max(0.3f, shape);
             float maxArea = R * R * H / Mathf.Min(R, H); // area-element bound used for rejection sampling
             Matrix4x4 local = transform.localToWorldMatrix;
             Vector3 scale = Vector3.one * Scale;
 
-            for (int made = 0; made < Count;)
+            for (int made = 0; made < count;)
             {
                 Vector3 pos, normal;
                 if (Next(rng) < ScatterFraction)
                 {
                     float a = Next(rng) * Mathf.PI * 2f;
-                    float rr = R + Next(rng) * ScatterRing;
+                    float rr = R + Next(rng) * ring;
                     pos = new Vector3(Mathf.Cos(a) * rr, 0.02f, Mathf.Sin(a) * rr);
                     normal = Vector3.up;
                 }
@@ -119,8 +168,8 @@ namespace BillionBananas.Gameplay
             }
 
             Vector3 center = transform.position + Vector3.up * (H * 0.5f);
-            float span = 2f * (R + ScatterRing) + 1f;
-            _worldBounds = new Bounds(center, new Vector3(span, H + 1f, span));
+            float span = 2f * (Mathf.Max(R, Radius) + ScatterRing) + 2f; // full-size bounds: covers tweens
+            _worldBounds = new Bounds(center, new Vector3(span, Mathf.Max(H, Height) * 1.3f + 2f, span));
         }
 
         public bool TryFindNearest(Vector3 worldPos, out Pose pose)
@@ -176,14 +225,39 @@ namespace BillionBananas.Gameplay
                 mesh = _fallbackMesh;
             }
 
-            for (int g = 0; g < _groups.Length; g++)
+            var groups = DrawGroups();
+            for (int g = 0; g < groups.Length; g++)
             {
-                var list = _groups[g];
+                var list = groups[g];
                 if (list.Count == 0) continue;
                 Material body = BodyMaterials != null && g < BodyMaterials.Length ? BodyMaterials[g] : null;
                 if (body != null) Draw(cam, body, mesh, 0, list);
                 if (TipMaterial != null && mesh.subMeshCount > 1) Draw(cam, TipMaterial, mesh, 1, list);
             }
+        }
+
+        /// <summary>The instance lists, or copies scaled by <see cref="DrawScale"/> (recomputed once per frame).</summary>
+        private List<Matrix4x4>[] DrawGroups()
+        {
+            if (_drawScale == Vector3.one) return _groups;
+            if (_drawFrame == Time.frameCount && _drawGroups != null) return _drawGroups;
+            _drawFrame = Time.frameCount;
+            if (_drawGroups == null || _drawGroups.Length != _groups.Length)
+            {
+                _drawGroups = new List<Matrix4x4>[_groups.Length];
+                for (int i = 0; i < _groups.Length; i++) _drawGroups[i] = new List<Matrix4x4>(_groups[i].Count);
+            }
+            Vector3 pivot = transform.position;
+            Matrix4x4 m = Matrix4x4.Translate(pivot) * Matrix4x4.Scale(new Vector3(_drawScale.x, _drawScale.y, _drawScale.x))
+                          * Matrix4x4.Translate(-pivot);
+            for (int g = 0; g < _groups.Length; g++)
+            {
+                var src = _groups[g];
+                var dst = _drawGroups[g];
+                dst.Clear();
+                for (int i = 0; i < src.Count; i++) dst.Add(m * src[i]);
+            }
+            return _drawGroups;
         }
 
         private void Draw(Camera cam, Material mat, Mesh mesh, int submesh, List<Matrix4x4> list)

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using BillionBananas.Core;
 using UnityEngine;
@@ -51,6 +52,12 @@ namespace BillionBananas.Gameplay
         private bool _charging;
         private float _chargeStart;
         private FirstPersonController _mover;
+
+        /// <summary>Bananas came into hand or into the held bucket (count) — feedback only.</summary>
+        public event Action<int> Grabbed;
+
+        /// <summary>Held bananas were thrown (count, charge 0..1) — feedback only.</summary>
+        public event Action<int, float> Thrown;
 
         public string CurrentPrompt { get; private set; } = "";
         public float Charge01 { get; private set; }
@@ -143,7 +150,7 @@ namespace BillionBananas.Gameplay
 
             if (_grab.WasPressedThisFrame())
             {
-                if (hasRoom && lookBanana != null) Hold(lookBanana);
+                if (hasRoom && lookBanana != null) { Hold(lookBanana); Grabbed?.Invoke(1); }
                 else if (hasRoom && lookPile != null) TakeFromPile(lookPile);
                 else if (_held.Count > 0) { _charging = true; _chargeStart = Time.time; }
             }
@@ -174,7 +181,11 @@ namespace BillionBananas.Gameplay
             else if (_drop.WasPressedThisFrame()) DropBucket();
             else if (_grab.WasPressedThisFrame())
             {
-                if (lookPile != null) bucket.Fill(Session, bucket.Capacity - bucket.Count);
+                if (lookPile != null)
+                {
+                    long filled = bucket.Fill(Session, bucket.Capacity - bucket.Count);
+                    if (filled > 0) Grabbed?.Invoke((int)Math.Min(filled, int.MaxValue));
+                }
                 else if (lookSellBox != null) bucket.EmptyInto(lookSellBox);
             }
 
@@ -292,6 +303,7 @@ namespace BillionBananas.Gameplay
                 : pile.Take(room, _spawnBuffer);
             foreach (var b in _spawnBuffer) Hold(b);
             _spawnBuffer.Clear();
+            if (taken > 0) Grabbed?.Invoke(taken);
             return taken;
         }
 
@@ -316,10 +328,13 @@ namespace BillionBananas.Gameplay
         private void Throw()
         {
             float multiplier = Session != null && ThrowUpgrade != null ? Session.Upgrades.Value(ThrowUpgrade) : 1f;
-            float speed = Mathf.Lerp(MinThrowForce, MaxThrowForce, Charge01) * multiplier;
+            float charge = Charge01;
+            int count = _held.Count;
+            float speed = Mathf.Lerp(MinThrowForce, MaxThrowForce, charge) * multiplier;
             _charging = false;
             Charge01 = 0f;
             ReleaseAll(Cam.transform.forward, speed);
+            if (count > 0) Thrown?.Invoke(count, charge);
         }
 
         /// <summary>Lets go of every held banana; with more than one, adds ±10% scatter.</summary>
@@ -336,11 +351,11 @@ namespace BillionBananas.Gameplay
                 float s = speed;
                 if (scatter)
                 {
-                    dir = (direction + Random.insideUnitSphere * 0.1f).normalized;
-                    s *= Random.Range(0.9f, 1.1f);
+                    dir = (direction + UnityEngine.Random.insideUnitSphere * 0.1f).normalized;
+                    s *= UnityEngine.Random.Range(0.9f, 1.1f);
                 }
                 b.Body.linearVelocity = dir * s;
-                b.Body.angularVelocity = Random.insideUnitSphere * (speed > 0f ? 6f : 1f);
+                b.Body.angularVelocity = UnityEngine.Random.insideUnitSphere * (speed > 0f ? 6f : 1f);
             }
             _held.Clear();
         }
