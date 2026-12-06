@@ -17,4 +17,4 @@ Assets/_Project/
 - `Physics.defaultSolverIterations` ve sleep threshold yığın stabilitesi için ayarlanacak
 
 ## Ekonomi
-- Büyük sayılar: `double` veya kendi BigNumber tipi (1e9 int'e sığar ama ilerisi için)
+- Muz sayıları: `long` (tam sayı, kesin). Para: `double` (prestige çarpanlarıyla büyür). Karar: 2026-12-06
