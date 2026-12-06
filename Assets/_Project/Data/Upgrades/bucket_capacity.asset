@@ -14,7 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: BillionBananas.Core::BillionBananas.Core.UpgradeDefinition
   Id: bucket_capacity
   DisplayName: "B\xFCy\xFCk Kova"
-  Description: Kova kapasitesi +25.
+  Branch: 0
+  Tier: 2
+  Description: "Kovaya +25 muz. Kenar\u0131na bant \xE7ektik."
   MaxLevel: 3
   BaseCost: 300
   CostMultiplier: 2

@@ -14,9 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: BillionBananas.Core::BillionBananas.Core.UpgradeDefinition
   Id: wheelbarrow_capacity
   DisplayName: "B\xFCy\xFCk Araba"
-  Description: "El arabas\u0131 kapasitesi +250."
+  Branch: 0
+  Tier: 4
+  Description: Arabaya +250 muz. Tekerlek itiraz ediyor.
   MaxLevel: 3
-  BaseCost: 4000
+  BaseCost: 20000
   CostMultiplier: 2
   Mode: 0
   BaseValue: 500

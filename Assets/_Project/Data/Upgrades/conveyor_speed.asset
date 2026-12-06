@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67b33f0df10ff054583b49b78026c30d, type: 3}
+  m_Name: conveyor_speed
+  m_EditorClassIdentifier: BillionBananas.Core::BillionBananas.Core.UpgradeDefinition
+  Id: conveyor_speed
+  DisplayName: "Bant Ya\u011F\u0131"
+  Branch: 3
+  Tier: 1
+  Description: "Konvey\xF6r \xD71,35. Ya\u011F muz kabu\u011Fundan, sorma."
+  MaxLevel: 5
+  BaseCost: 1500000
+  CostMultiplier: 2.2
+  Mode: 1
+  BaseValue: 1
+  PerLevel: 1.35
+  Requires: {fileID: 11400000, guid: 48845cea2c5205948a6aafed00a52148, type: 2}
+  RequiresLevel: 1

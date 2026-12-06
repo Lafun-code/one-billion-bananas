@@ -14,9 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: BillionBananas.Core::BillionBananas.Core.UpgradeDefinition
   Id: bucket
   DisplayName: Kova
-  Description: "Terminalin yan\u0131nda bir kova belirir. Y\u0131\u011F\u0131ndan doldur, tezg\xE2ha bo\u015Falt."
+  Branch: 0
+  Tier: 1
+  Description: "Delik de\u011Fil, sadece biraz pasl\u0131. 50 muz al\u0131r; \xE7ukura bo\u015Falt."
   MaxLevel: 1
-  BaseCost: 150
+  BaseCost: 250
   CostMultiplier: 1
   Mode: 0
   BaseValue: 0

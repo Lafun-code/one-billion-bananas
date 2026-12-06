@@ -14,9 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: BillionBananas.Core::BillionBananas.Core.UpgradeDefinition
   Id: wheelbarrow
   DisplayName: "El Arabas\u0131"
-  Description: "Terminalin yan\u0131nda 500'l\xFCk bir el arabas\u0131 belirir. E ile tut, y\u0131\u011F\u0131nda sol t\u0131k bas\u0131l\u0131 tutarak doldur, sat\u0131\u015F rampas\u0131na it."
+  Branch: 0
+  Tier: 3
+  Description: "500 muz. Tek tekerlek, \xE7ok ego. Rampadan \xE7ukura devir."
   MaxLevel: 1
-  BaseCost: 2500
+  BaseCost: 8000
   CostMultiplier: 1
   Mode: 0
   BaseValue: 0

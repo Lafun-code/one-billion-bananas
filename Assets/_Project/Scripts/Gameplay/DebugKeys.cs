@@ -14,7 +14,7 @@ namespace BillionBananas.Gameplay
 
         private void Update()
         {
-#if UNITY_EDITOR || DEVELOPMENT_BUILD
+#if UNITY_EDITOR || DEBUG
             var kb = Keyboard.current;
             if (kb == null) return;
             if (kb.f6Key.wasPressedThisFrame && Session != null) Session.RequestDebugNextPileStage();

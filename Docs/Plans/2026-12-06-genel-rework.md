@@ -24,3 +24,6 @@
 
 ## Durum
 Her parça bitince buraya ve [[Devlog/2026-12-06]]'ya yazılır.
+- [x] 1. Kova — instanced muz yığını (kova ≤30, araba ≤80), BeachLowPoly kova modeli.
+- [x] 2. Kraliyet Çukuru + taht — çukur tezgâhın yerinde, Petra (altın taç) + 2 muhafız, başlar oyuncuya döner.
+- [x] 3. Upgrade ağacı + ekonomi — 18 düğüm / 4 dal, Muz Coin (`MC`), ağaç ekranı, denge simülasyon testi → [[Design/Ekonomi]].

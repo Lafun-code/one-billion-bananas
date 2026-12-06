@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67b33f0df10ff054583b49b78026c30d, type: 3}
+  m_Name: monkey_whistle
+  m_EditorClassIdentifier: BillionBananas.Core::BillionBananas.Core.UpgradeDefinition
+  Id: monkey_whistle
+  DisplayName: "Ustaba\u015F\u0131 D\xFCd\xFC\u011F\xFC"
+  Branch: 3
+  Tier: 3
+  Description: "Maymun ekipleri \xD71,3. D\xFCd\xFCk \xE7ald\u0131k\xE7a herkes biraz daha h\u0131zl\u0131 \xFCz\xFCl\xFCr."
+  MaxLevel: 4
+  BaseCost: 150000000
+  CostMultiplier: 2.5
+  Mode: 1
+  BaseValue: 1
+  PerLevel: 1.3
+  Requires: {fileID: 11400000, guid: d2d04b70fd137ff4db0b27ce866db3e9, type: 2}
+  RequiresLevel: 2

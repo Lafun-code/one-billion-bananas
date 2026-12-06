@@ -14,7 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: BillionBananas.Core::BillionBananas.Core.UpgradeDefinition
   Id: throw_power
   DisplayName: "Kol Kas\u0131"
-  Description: "F\u0131rlatma g\xFCc\xFC \xD71,25."
+  Branch: 1
+  Tier: 1
+  Description: "F\u0131rlatma g\xFCc\xFC \xD71,25. Muz basketbolu art\u0131k bir kariyer."
   MaxLevel: 3
   BaseCost: 30
   CostMultiplier: 2

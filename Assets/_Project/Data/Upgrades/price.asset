@@ -14,12 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: BillionBananas.Core::BillionBananas.Core.UpgradeDefinition
   Id: price
   DisplayName: "Olgunla\u015Ft\u0131rma"
-  Description: "Muz sat\u0131\u015F de\u011Feri \xD72."
+  Branch: 2
+  Tier: 0
+  Description: "Muz ba\u015F\u0131 \xF6deme \xD71,5. Hazine sar\u0131 muzu sever."
   MaxLevel: 3
-  BaseCost: 50
-  CostMultiplier: 4
+  BaseCost: 80
+  CostMultiplier: 5
   Mode: 1
   BaseValue: 1
-  PerLevel: 2
+  PerLevel: 1.5
   Requires: {fileID: 0}
   RequiresLevel: 1

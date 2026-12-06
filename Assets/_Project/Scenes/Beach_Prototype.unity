@@ -2264,7 +2264,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Monkey Banana Co. \u2014 Upgrade Terminali"
+  m_text: "Kraliyet Ambar\u0131"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2738,15 +2738,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: BillionBananas.Gameplay::BillionBananas.Gameplay.GameSession
   Catalog:
   - {fileID: 11400000, guid: fa4c5f13cdef7a04ab51a91d84c88aee, type: 2}
-  - {fileID: 11400000, guid: ef5cd41cc8887d3499b81012c2f2335e, type: 2}
-  - {fileID: 11400000, guid: e8a7c061ea4f0c84c847c4985e7a1b7b, type: 2}
-  - {fileID: 11400000, guid: 5ee1983391ede854e807a1f22a4e7d26, type: 2}
   - {fileID: 11400000, guid: 3187599c724b8f1408de531e3c9cc498, type: 2}
   - {fileID: 11400000, guid: 9bc7cbc45172ebb40af00e4dcf350e77, type: 2}
   - {fileID: 11400000, guid: b9b6f55f7436e914581ba0de0a59b111, type: 2}
   - {fileID: 11400000, guid: dd91d39342c3fc44aadb37be251f9836, type: 2}
+  - {fileID: 11400000, guid: e8a7c061ea4f0c84c847c4985e7a1b7b, type: 2}
+  - {fileID: 11400000, guid: 5ee1983391ede854e807a1f22a4e7d26, type: 2}
+  - {fileID: 11400000, guid: ef5cd41cc8887d3499b81012c2f2335e, type: 2}
+  - {fileID: 11400000, guid: 5b8865464e545264d8e496641488bb8d, type: 2}
+  - {fileID: 11400000, guid: d4469e29e75d3df42bd189b00da6648f, type: 2}
+  - {fileID: 11400000, guid: 48845cea2c5205948a6aafed00a52148, type: 2}
+  - {fileID: 11400000, guid: 710150af459ffaf4c9d15dcbaae26202, type: 2}
+  - {fileID: 11400000, guid: d2d04b70fd137ff4db0b27ce866db3e9, type: 2}
+  - {fileID: 11400000, guid: 398b0c84dd0801a4c8624df46131ec2a, type: 2}
+  - {fileID: 11400000, guid: 92a3ee5fae761094899d85759b707eb5, type: 2}
+  - {fileID: 11400000, guid: dbbfcd90fc435764bbe753e098838524, type: 2}
+  - {fileID: 11400000, guid: 7f4cd354532f60c40bdc860ef7c5f8d8, type: 2}
+  - {fileID: 11400000, guid: 7c995ccbbf5496e4797ef627daf40aba, type: 2}
   BaseBananaValue: 1
-  PriceUpgrade: {fileID: 11400000, guid: ef5cd41cc8887d3499b81012c2f2335e, type: 2}
 --- !u!4 &318073273
 Transform:
   m_ObjectHideFlags: 0
@@ -8697,7 +8706,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "WASD y\xFCr\xFC \xB7 Shift ko\u015F \xB7 Space z\u0131pla \xB7 Sol t\u0131k al/f\u0131rlat \xB7 Sa\u011F t\u0131k b\u0131rak \xB7 E etkile\u015Fim \xB7 Tab upgrade"
+  m_text: "WASD y\xFCr\xFC \xB7 Shift ko\u015F \xB7 Space z\u0131pla \xB7 Sol t\u0131k al/f\u0131rlat \xB7 Sa\u011F t\u0131k b\u0131rak \xB7 E etkile\u015Fim \xB7 Tab ambar"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -8816,6 +8825,9 @@ MonoBehaviour:
   RowContainer: {fileID: 1004466287}
   RowTemplate: {fileID: 182630614}
   CloseButton: {fileID: 119246601}
+  CardSize: {x: 250, y: 74}
+  ColumnGap: 28
+  RowGap: 14
 --- !u!114 &1199625111
 MonoBehaviour:
   m_ObjectHideFlags: 0

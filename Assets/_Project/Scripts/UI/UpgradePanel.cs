@@ -3,34 +3,62 @@ using BillionBananas.Core;
 using BillionBananas.Gameplay;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace BillionBananas.UI
 {
-    /// <summary>Lists GameSession.Catalog with level, next cost and a Buy button. Shown while the terminal is open.</summary>
+    /// <summary>
+    /// Kraliyet Ambarı: the upgrade tree. Builds itself at runtime under <see cref="Root"/> from
+    /// GameSession.Catalog — one column per <see cref="UpgradeBranch"/>, one card per upgrade at its Tier row,
+    /// lines from each prerequisite. Clicking a card asks GameSession.RequestBuyUpgrade (no state here).
+    /// </summary>
     public sealed class UpgradePanel : MonoBehaviour
     {
         public GameSession Session;
         public UpgradeTerminal Terminal;
         public GameObject Root;
+        [Tooltip("Legacy list container; hidden when the tree is built.")]
         public RectTransform RowContainer;
-        [Tooltip("Inactive template with children: Name, Level, Cost (TMP_Text), Buy (Button with TMP_Text child).")]
         public GameObject RowTemplate;
         public Button CloseButton;
 
-        private sealed class Row
+        [Header("Tree layout")]
+        public Vector2 CardSize = new Vector2(250f, 74f);
+        public float ColumnGap = 28f;
+        public float RowGap = 14f;
+
+        private static readonly string[] BranchNames = { "TAŞIMA", "KÖLE", "DEĞER", "OTOMASYON" };
+        private static readonly Color[] BranchColors =
+        {
+            new Color(0.95f, 0.75f, 0.25f), new Color(0.85f, 0.45f, 0.35f),
+            new Color(0.45f, 0.8f, 0.4f), new Color(0.4f, 0.65f, 0.95f),
+        };
+
+        private static readonly Color CardBuyable = new Color(0.28f, 0.22f, 0.08f, 0.97f);
+        private static readonly Color CardWaiting = new Color(0.16f, 0.14f, 0.1f, 0.95f);
+        private static readonly Color CardLocked = new Color(0.1f, 0.1f, 0.1f, 0.9f);
+        private static readonly Color CardMaxed = new Color(0.12f, 0.24f, 0.12f, 0.97f);
+
+        private sealed class Card
         {
             public UpgradeDefinition Def;
-            public TMP_Text Name, Level, Cost, BuyLabel;
-            public Button Buy;
+            public RectTransform Rect;
+            public Image Background, Border;
+            public TMP_Text Title, Level, Cost;
+            public Button Button;
+            public readonly List<Image> InLines = new List<Image>();
         }
 
-        private readonly List<Row> _rows = new List<Row>();
+        private readonly List<Card> _cards = new List<Card>();
+        private TMP_Text _info, _wallet;
+        private bool _built;
+
+        public int CardCount => _cards.Count;
 
         private void Awake()
         {
             if (Root != null) Root.SetActive(false);
-            BuildRows();
             if (CloseButton != null) CloseButton.onClick.AddListener(() => { if (Terminal != null) Terminal.SetOpen(false); });
         }
 
@@ -57,53 +85,208 @@ namespace BillionBananas.UI
         private void OnOpenChanged(bool open)
         {
             if (Root != null) Root.SetActive(open);
-            if (open) Refresh();
+            if (open)
+            {
+                Build();
+                Refresh();
+            }
         }
 
-        private void BuildRows()
+        /// <summary>Creates the tree once (public for tests).</summary>
+        public void Build()
         {
-            if (Session == null || RowTemplate == null || RowContainer == null) return;
-            RowTemplate.SetActive(false);
+            if (_built || Session == null || Root == null) return;
+            _built = true;
+            if (RowContainer != null) RowContainer.gameObject.SetActive(false);
+            if (RowTemplate != null) RowTemplate.SetActive(false);
+
+            var rootRect = (RectTransform)Root.transform;
+            // The tree needs most of the screen; the legacy list title is replaced by ours.
+            rootRect.anchorMin = Vector2.zero;
+            rootRect.anchorMax = Vector2.one;
+            rootRect.offsetMin = new Vector2(40f, 30f);
+            rootRect.offsetMax = new Vector2(-40f, -30f);
+            var legacyTitle = rootRect.Find("Title");
+            if (legacyTitle != null) legacyTitle.gameObject.SetActive(false);
+            var hint = rootRect.Find("Hint") as RectTransform;
+            if (hint != null) Place(hint, new Vector2(0.5f, 0f), new Vector2(0f, 18f), new Vector2(600f, 30f));
+            var tree = NewRect("Tree", rootRect);
+            tree.anchorMin = tree.anchorMax = new Vector2(0.5f, 0.5f);
+            tree.pivot = new Vector2(0.5f, 0.5f);
+
+            int maxTier = 0;
+            foreach (var d in Session.Catalog) if (d != null) maxTier = Mathf.Max(maxTier, d.Tier);
+            int columns = BranchNames.Length;
+            float width = columns * CardSize.x + (columns - 1) * ColumnGap;
+            float height = 60f + (maxTier + 1) * (CardSize.y + RowGap);
+            tree.sizeDelta = new Vector2(width, height);
+            tree.anchoredPosition = new Vector2(0f, 10f);
+
+            var title = NewText("Title", rootRect, "<b>KRALİYET AMBARI</b>  <size=60%>— zincirini kendin satın al</size>", 34, TextAlignmentOptions.Center);
+            Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -38f), new Vector2(width, 50f));
+            _wallet = NewText("Wallet", rootRect, "", 24, TextAlignmentOptions.Center);
+            Place(_wallet.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -78f), new Vector2(width, 32f));
+            _info = NewText("Info", rootRect, "", 20, TextAlignmentOptions.Center);
+            Place(_info.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 62f), new Vector2(width, 50f));
+
+            var lineLayer = NewRect("Lines", tree);
+            Stretch(lineLayer);
+            for (int c = 0; c < columns; c++)
+            {
+                var head = NewText("Head_" + BranchNames[c], tree, "<b>" + BranchNames[c] + "</b>", 26, TextAlignmentOptions.Center);
+                head.color = BranchColors[c];
+                Place(head.rectTransform, new Vector2(0f, 1f), new Vector2(ColumnX(c), -20f), new Vector2(CardSize.x, 36f));
+            }
+
+            var byId = new Dictionary<UpgradeDefinition, Card>();
             foreach (var def in Session.Catalog)
             {
                 if (def == null) continue;
-                var go = Instantiate(RowTemplate, RowContainer);
-                go.name = "Row_" + def.Id;
-                go.SetActive(true);
-                var row = new Row
-                {
-                    Def = def,
-                    Name = go.transform.Find("Name").GetComponent<TMP_Text>(),
-                    Level = go.transform.Find("Level").GetComponent<TMP_Text>(),
-                    Cost = go.transform.Find("Cost").GetComponent<TMP_Text>(),
-                    Buy = go.transform.Find("Buy").GetComponent<Button>(),
-                };
-                row.BuyLabel = row.Buy.GetComponentInChildren<TMP_Text>();
-                var captured = def;
-                row.Buy.onClick.AddListener(() => Session.RequestBuyUpgrade(captured));
-                _rows.Add(row);
+                var card = MakeCard(def, tree);
+                _cards.Add(card);
+                byId[def] = card;
             }
+            foreach (var card in _cards)
+            {
+                var req = card.Def.Requires;
+                Card from;
+                if (req == null || !byId.TryGetValue(req, out from) || req.Branch != card.Def.Branch) continue; // cross-branch: shown as "Kilitli" text
+                card.InLines.Add(MakeLine(lineLayer, from.Rect.anchoredPosition + new Vector2(0f, -CardSize.y * 0.5f),
+                    card.Rect.anchoredPosition + new Vector2(0f, CardSize.y * 0.5f)));
+            }
+        }
+
+        private float ColumnX(int column) => CardSize.x * 0.5f + column * (CardSize.x + ColumnGap);
+
+        private Card MakeCard(UpgradeDefinition def, RectTransform parent)
+        {
+            int column = Mathf.Clamp((int)def.Branch, 0, BranchNames.Length - 1);
+            var rect = NewRect("Card_" + def.Id, parent);
+            Place(rect, new Vector2(0f, 1f), new Vector2(ColumnX(column), -60f - CardSize.y * 0.5f - def.Tier * (CardSize.y + RowGap)), CardSize);
+
+            var border = rect.gameObject.AddComponent<Image>();
+            border.color = BranchColors[column];
+            var bg = NewRect("Bg", rect).gameObject.AddComponent<Image>();
+            Stretch(bg.rectTransform, 3f);
+            var button = rect.gameObject.AddComponent<Button>();
+            button.targetGraphic = bg;
+            button.transition = Selectable.Transition.None; // Refresh() colours the card by state
+            var captured = def;
+            button.onClick.AddListener(() => { if (Session != null) Session.RequestBuyUpgrade(captured); });
+
+            var hover = rect.gameObject.AddComponent<EventTrigger>();
+            var enter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
+            enter.callback.AddListener(_ => ShowInfo(captured));
+            hover.triggers.Add(enter);
+
+            var card = new Card { Def = def, Rect = rect, Background = bg, Border = border, Button = button };
+            card.Title = NewText("Title", rect, "<b>" + def.DisplayName + "</b>", 21, TextAlignmentOptions.TopLeft);
+            Inset(card.Title.rectTransform, new Vector4(10f, 5f, 48f, 34f));
+            card.Title.textWrappingMode = TextWrappingModes.NoWrap;
+            card.Title.enableAutoSizing = true;
+            card.Title.fontSizeMin = 14f;
+            card.Title.fontSizeMax = 21f;
+            card.Level = NewText("Level", rect, "", 18, TextAlignmentOptions.TopRight);
+            Inset(card.Level.rectTransform, new Vector4(170f, 5f, 8f, 34f));
+            card.Cost = NewText("Cost", rect, "", 19, TextAlignmentOptions.BottomLeft);
+            Inset(card.Cost.rectTransform, new Vector4(10f, 40f, 10f, 5f));
+            return card;
+        }
+
+        private void ShowInfo(UpgradeDefinition def)
+        {
+            if (_info == null || def == null) return;
+            string req = def.Requires != null ? "   <color=#E8B45A>Gerekli: " + def.Requires.DisplayName + " " + def.RequiresLevel + "</color>" : "";
+            _info.text = "<b>" + def.DisplayName + "</b> — " + def.Description + req;
         }
 
         private void Refresh()
         {
-            if (Root == null || !Root.activeSelf || Session == null) return;
+            if (Root == null || !Root.activeSelf || Session == null || !_built) return;
             var ups = Session.Upgrades;
             var eco = Session.Economy;
-            foreach (var r in _rows)
+            if (_wallet != null)
+                _wallet.text = "Kesende: <b>" + NumberFormat.Money(eco.Money) + "</b>   <size=80%>muz başı " +
+                               NumberFormat.Money(Session.CurrentBananaValue) + "</size>";
+            foreach (var c in _cards)
             {
-                int level = ups.GetLevel(r.Def);
-                bool maxed = ups.IsMaxed(r.Def);
-                bool prereq = ups.PrerequisiteMet(r.Def);
-                r.Name.text = "<b>" + r.Def.DisplayName + "</b>\n<size=70%>" + r.Def.Description + "</size>";
-                r.Level.text = "Seviye " + level + "/" + r.Def.MaxLevel;
-                if (maxed) r.Cost.text = "MAKS";
-                else if (!prereq)
-                    r.Cost.text = "<color=#E07A5F>Gerekli: " + r.Def.Requires.DisplayName + " " + r.Def.RequiresLevel + "</color>";
-                else r.Cost.text = NumberFormat.Money(r.Def.CostForLevel(level));
-                r.Buy.interactable = ups.CanBuy(r.Def, eco);
-                r.BuyLabel.text = maxed ? "—" : "Satın Al";
+                int level = ups.GetLevel(c.Def);
+                bool maxed = ups.IsMaxed(c.Def);
+                bool prereq = ups.PrerequisiteMet(c.Def);
+                bool canBuy = ups.CanBuy(c.Def, eco);
+                c.Level.text = c.Def.MaxLevel > 1 ? level + "/" + c.Def.MaxLevel : (level > 0 ? "AÇIK" : "");
+                if (maxed) c.Cost.text = "<color=#9BE08A>TAMAM</color>";
+                else if (!prereq) c.Cost.text = "<color=#8A8A8A>Kilitli: " + c.Def.Requires.DisplayName + " " + c.Def.RequiresLevel + "</color>";
+                else c.Cost.text = (canBuy ? "<color=#FFD54A>" : "<color=#C9A27A>") + NumberFormat.Money(c.Def.CostForLevel(level)) + "</color>";
+                c.Background.color = maxed ? CardMaxed : !prereq ? CardLocked : canBuy ? CardBuyable : CardWaiting;
+                c.Button.interactable = canBuy;
+                float alpha = prereq ? 1f : 0.35f;
+                var bc = c.Border.color;
+                c.Border.color = new Color(bc.r, bc.g, bc.b, alpha);
+                foreach (var line in c.InLines) line.color = new Color(1f, 1f, 1f, prereq ? 0.8f : 0.2f);
             }
+        }
+
+        // ---- tiny UI builders -------------------------------------------------------------
+
+        private static RectTransform NewRect(string name, Transform parent)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.layer = parent.gameObject.layer;
+            var r = (RectTransform)go.transform;
+            r.SetParent(parent, false);
+            return r;
+        }
+
+        private static TMP_Text NewText(string name, Transform parent, string text, float size, TextAlignmentOptions align)
+        {
+            var t = NewRect(name, parent).gameObject.AddComponent<TextMeshProUGUI>();
+            t.text = text;
+            t.fontSize = size;
+            t.alignment = align;
+            t.raycastTarget = false;
+            t.textWrappingMode = TextWrappingModes.Normal;
+            t.color = Color.white;
+            return t;
+        }
+
+        private static void Place(RectTransform r, Vector2 anchor, Vector2 pos, Vector2 size)
+        {
+            r.anchorMin = r.anchorMax = anchor;
+            r.pivot = new Vector2(0.5f, 0.5f);
+            r.anchoredPosition = pos;
+            r.sizeDelta = size;
+        }
+
+        private static void Stretch(RectTransform r, float inset = 0f)
+        {
+            r.anchorMin = Vector2.zero;
+            r.anchorMax = Vector2.one;
+            r.offsetMin = new Vector2(inset, inset);
+            r.offsetMax = new Vector2(-inset, -inset);
+        }
+
+        /// <summary>Insets in pixels: x=left, y=top, z=right, w=bottom.</summary>
+        private static void Inset(RectTransform r, Vector4 i)
+        {
+            r.anchorMin = Vector2.zero;
+            r.anchorMax = Vector2.one;
+            r.offsetMin = new Vector2(i.x, i.w);
+            r.offsetMax = new Vector2(-i.z, -i.y);
+        }
+
+        private static Image MakeLine(RectTransform parent, Vector2 a, Vector2 b)
+        {
+            var r = NewRect("Line", parent);
+            r.anchorMin = r.anchorMax = new Vector2(0f, 1f);
+            r.pivot = new Vector2(0.5f, 0.5f);
+            Vector2 d = b - a;
+            r.anchoredPosition = (a + b) * 0.5f;
+            r.sizeDelta = new Vector2(d.magnitude, 4f);
+            r.localRotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(d.y, d.x) * Mathf.Rad2Deg);
+            var img = r.gameObject.AddComponent<Image>();
+            img.raycastTarget = false;
+            return img;
         }
     }
 }

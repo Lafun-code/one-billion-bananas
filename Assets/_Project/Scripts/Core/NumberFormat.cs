@@ -30,12 +30,22 @@ namespace BillionBananas.Core
             return sign + Decimal(a, "0.##") + Suffixes[i];
         }
 
-        /// <summary>12.5 → "$12,50"; 1500 → "$1,5K".</summary>
+        /// <summary>Muz Coin short suffix used everywhere money is shown.</summary>
+        public const string CoinSuffix = " MC";
+
+        /// <summary>12.5 → "12,50 MC"; 1500 → "1,5K MC"; whole numbers under 1000 drop the decimals.</summary>
         public static string Money(double v)
         {
-            if (Math.Abs(v) < 1000) return (v < 0 ? "-$" : "$") + Decimal(Math.Abs(v), "0.00");
-            return (v < 0 ? "-$" : "$") + Short(Math.Abs(v));
+            string sign = v < 0 ? "-" : "";
+            double a = Math.Abs(v);
+            if (a < 1000)
+                return sign + Decimal(a, Math.Abs(a - Math.Round(a)) < 1e-9 ? "0" : "0.00") + CoinSuffix;
+            return sign + Short(a) + CoinSuffix;
         }
+
+        /// <summary>Bananas per second: 0,5 → "0,5/sn"; 2000 → "2K/sn".</summary>
+        public static string Rate(double perSecond) =>
+            (perSecond < 1000 ? Decimal(perSecond, "0.#") : Short(perSecond)) + "/sn";
 
         private static string Decimal(double v, string format) =>
             v.ToString(format, CultureInfo.InvariantCulture).Replace('.', ',');

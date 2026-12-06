@@ -86,7 +86,7 @@ namespace BillionBananas.UI
             if (PileText != null)
                 PileText.text = "Yığında kalan: " + NumberFormat.Grouped(eco.PileRemaining)
                                 + "   <size=70%>(aşama " + PileStages.Label(Session.PileStage) + ")</size>";
-            if (SoldText != null) SoldText.text = "Satılan: " + NumberFormat.Grouped(eco.BananasSold);
+            if (SoldText != null) SoldText.text = "Çukura atılan: " + NumberFormat.Grouped(eco.BananasSold);
         }
 
         private void OnSold(long count, Vector3 position)

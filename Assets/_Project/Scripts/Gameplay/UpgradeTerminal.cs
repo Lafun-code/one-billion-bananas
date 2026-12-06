@@ -11,7 +11,7 @@ namespace BillionBananas.Gameplay
     /// </summary>
     public sealed class UpgradeTerminal : MonoBehaviour, IInteractable
     {
-        private const string PromptText = "E: Upgrade terminali";
+        private const string PromptText = "E: Kraliyet Ambarı";
 
         public InputActionAsset Actions;
         public FirstPersonController Player;

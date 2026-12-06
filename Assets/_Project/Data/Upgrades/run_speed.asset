@@ -14,7 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: BillionBananas.Core::BillionBananas.Core.UpgradeDefinition
   Id: run_speed
   DisplayName: "Spor Ayakkab\u0131"
-  Description: "Y\xFCr\xFCme h\u0131z\u0131 +1."
+  Branch: 1
+  Tier: 0
+  Description: "Ko\u015Fma h\u0131z\u0131 +1. Ayakkab\u0131lar bir muhaf\u0131zdan '\xF6d\xFCn\xE7' al\u0131nd\u0131."
   MaxLevel: 3
   BaseCost: 40
   CostMultiplier: 2

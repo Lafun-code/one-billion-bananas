@@ -12,8 +12,6 @@ namespace BillionBananas.Gameplay
     {
         public UpgradeDefinition[] Catalog = new UpgradeDefinition[0];
         public double BaseBananaValue = 1;
-        [Tooltip("Multiply-mode upgrade → banana value multiplier (×1 if null).")]
-        public UpgradeDefinition PriceUpgrade;
 
         private EconomyState _economy;
         private UpgradeState _upgrades;
@@ -51,8 +49,19 @@ namespace BillionBananas.Gameplay
         public event Action<int> PileStageReached;
         public UpgradeState Upgrades => _upgrades ??= new UpgradeState();
 
-        public double CurrentBananaValue =>
-            BaseBananaValue * (PriceUpgrade != null ? Upgrades.Value(PriceUpgrade) : 1.0);
+        /// <summary>Muz Coin per banana: base × every Multiply upgrade in the Value branch.</summary>
+        public double CurrentBananaValue
+        {
+            get
+            {
+                double v = BaseBananaValue;
+                if (Catalog == null) return v;
+                foreach (var def in Catalog)
+                    if (def != null && def.Branch == UpgradeBranch.Value && def.Mode == ValueMode.Multiply)
+                        v *= Upgrades.Value(def);
+                return v;
+            }
+        }
 
         public long RequestTake(long count) => Economy.TakeFromPile(count);
 

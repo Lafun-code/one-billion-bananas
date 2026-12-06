@@ -14,7 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: BillionBananas.Core::BillionBananas.Core.UpgradeDefinition
   Id: carry
   DisplayName: Kucak
-  Description: "Ayn\u0131 anda +1 muz ta\u015F\u0131."
+  Branch: 0
+  Tier: 0
+  Description: "Kuca\u011F\u0131na bir muz daha s\u0131\u011Far. Kollar a\u011Fr\u0131r ama Petra memnun."
   MaxLevel: 4
   BaseCost: 10
   CostMultiplier: 1.8

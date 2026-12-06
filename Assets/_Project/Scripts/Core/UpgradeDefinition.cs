@@ -4,11 +4,17 @@ namespace BillionBananas.Core
 {
     public enum ValueMode { Add, Multiply }
 
+    /// <summary>Upgrade tree column (Docs/Design/Oynanis.md "Upgrade ağacı").</summary>
+    public enum UpgradeBranch { Transport, Slave, Value, Automation }
+
     [CreateAssetMenu(menuName = "Billion Bananas/Upgrade")]
     public sealed class UpgradeDefinition : ScriptableObject
     {
         public string Id;
         public string DisplayName;
+        public UpgradeBranch Branch;
+        [Tooltip("Row inside the branch column (0 = top).")]
+        public int Tier;
         [TextArea] public string Description;
         public int MaxLevel = 1;
         public double BaseCost = 10;
