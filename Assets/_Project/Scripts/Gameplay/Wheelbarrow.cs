@@ -18,6 +18,8 @@ namespace BillionBananas.Gameplay
         [Tooltip("Add-mode upgrade whose value is the capacity (base 500).")]
         public UpgradeDefinition CapacityUpgrade;
         public Transform VisualBananas;
+        [Tooltip("Instanced heap that shows the contents.")]
+        public CarrierBananaVisual Heap;
         [Tooltip("Bananas per second while filling at the pile.")]
         public float FillRate = 250f;
         [SerializeField] private long _capacity = 500;
@@ -165,6 +167,7 @@ namespace BillionBananas.Gameplay
 
         private void RefreshVisual()
         {
+            if (Heap != null) Heap.SetFill(Count, Capacity);
             if (VisualBananas == null) return;
             int max = VisualBananas.childCount;
             long cap = _load.Capacity;

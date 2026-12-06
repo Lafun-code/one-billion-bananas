@@ -17,7 +17,10 @@ namespace BillionBananas.Gameplay
         public GameSession Session;
         [Tooltip("Add-mode upgrade whose value is the capacity (base 50).")]
         public UpgradeDefinition CapacityUpgrade;
+        [Tooltip("Legacy child-object bananas (optional).")]
         public Transform VisualBananas;
+        [Tooltip("Instanced heap that shows the contents.")]
+        public CarrierBananaVisual Heap;
         [SerializeField] private int _capacity = 50;
         [Tooltip("Below this height a dropped bucket is returned to where it first appeared (contents kept).")]
         public float KillY = -10f;
@@ -141,6 +144,7 @@ namespace BillionBananas.Gameplay
 
         private void RefreshVisual()
         {
+            if (Heap != null) Heap.SetFill(Count, _capacity);
             if (VisualBananas == null) return;
             int shown = _capacity > 0 ? Mathf.CeilToInt(MaxVisualBananas * (float)Count / _capacity) : 0;
             for (int i = 0; i < VisualBananas.childCount; i++)

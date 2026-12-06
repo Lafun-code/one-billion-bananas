@@ -330,6 +330,6 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 4294967291
   HeldSpacing: 2.2
-  BucketHoldOffset: {x: 0.3, y: -0.62, z: 0.45}
+  BucketHoldOffset: {x: 0.3, y: -0.72, z: 0.8}
   WheelbarrowHoldOffset: {x: 0, y: 0.02, z: 1.35}
   WheelbarrowSpeedMultiplier: 0.8
