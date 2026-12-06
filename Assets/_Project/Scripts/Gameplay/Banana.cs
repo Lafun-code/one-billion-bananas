@@ -30,7 +30,10 @@ namespace BillionBananas.Gameplay
                 Body.angularVelocity = Vector3.zero;
             }
             Body.isKinematic = held;
-            Body.interpolation = held ? RigidbodyInterpolation.Interpolate : RigidbodyInterpolation.None;
+            // A held banana is moved by its parent (HoldAnchor). With interpolation on, the engine rewrites the
+            // transform from the body's own lagging pose every frame and the banana stays behind, so interpolate
+            // only free (simulated) bananas.
+            Body.interpolation = held ? RigidbodyInterpolation.None : RigidbodyInterpolation.Interpolate;
             if (_collider != null) _collider.isTrigger = held;
         }
 

@@ -205,12 +205,15 @@ namespace BillionBananas.Gameplay
             return "";
         }
 
-        private void TakeFromPile(BananaPile pile)
+        /// <summary>Takes bananas from the pile up to the free carry capacity; returns how many are now held.</summary>
+        public int TakeFromPile(BananaPile pile)
         {
+            if (pile == null) return 0;
             _spawnBuffer.Clear();
-            pile.Take(CarryCapacity - _held.Count, _spawnBuffer);
+            int taken = pile.Take(CarryCapacity - _held.Count, _spawnBuffer);
             foreach (var b in _spawnBuffer) Hold(b);
             _spawnBuffer.Clear();
+            return taken;
         }
 
         private void Hold(Banana b)
