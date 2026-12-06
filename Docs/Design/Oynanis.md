@@ -135,8 +135,7 @@ Coop'ta süre kısalır (ortak cüzdan, paralel taşıma), ama maliyetler oyuncu
 ## Final ve prestige
 - **Hikâye notu:** final sahnesi çukurun sırrını açar: çukur Petra'nın gizli boru hattına açılıyor, muzlar onun kargo gemileriyle dünyaya satılıyor (karar 2026-12-06). Geç kademelerin tesisleri (boru hattı / kargo gemisi) bu ipucunu oyun boyunca taşır.
 - **Final (karar 2026-12-06):** son muz çukura düşünce yığının yeri boş kum kalır; sır açığa çıkar, **Petra sözünü tutmaz ve oyuncuyu idam ettirir** (öneri: oyuncu da çukura atılır). Ardından istatistik ekranı (toplam süre, en çok fırlatılan muz, altın muz sayısı...). Eski "maymun CEO + Ayın Muzcusu plaketi" sonu iptal.
-- **Prestige notu:** aşağıdaki "Terfi" ölen oyuncuyla çelişiyor; öneri "Yeni Köle" + "Efsane" çarpanı: [[Hikaye/Oyun Hikayesi#Final ve prestige]].
-- **Prestige — "Terfi":** yeni bir sahil vardiyası başlar, yığın yeniden 1 milyar. Kazanılan **Şirket Hissesi** kalıcı çarpan verir (ör. +%25 akış veya değer, seçmeli). Bir sonraki tur daha hızlı biter (hedef: 2. tur ~%50 süre).
+- **Prestige — "Yeni Köle" (karar 2026-12-06):** yeni bir gemi yeni bir maymun getirir, yığın yeniden 1 milyar. Önceki kölenin efsanesi (duvar yazıları, anıt) kalıcı **Efsane** çarpanı verir (ör. +%25 akış veya değer, seçmeli). Bir sonraki tur daha hızlı biter (hedef: 2. tur ~%50 süre).
 - Prestige'de kozmetik ödüller: üniforma renkleri, şapkalar, el modeli skin'leri.
 
 ## Kayıt

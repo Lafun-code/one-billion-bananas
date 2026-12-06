@@ -21,6 +21,7 @@
 | Oyuncunun statüsü | **Köle** (karar 2026-12-06); oyun içinde de bu kelime kullanılır |
 | Para birimi | **Muz Coin** (karar 2026-12-06): çukura atılan her muz için ödenir |
 | Final | **Petra sözünü tutmaz ve bizi idam ettirir** (karar 2026-12-06) |
+| Prestige | **"Yeni Köle"** (karar 2026-12-06): yeni gemi yeni bir maymun getirir, önceki kölenin efsanesi kalıcı "Efsane" çarpanı verir |
 
 ## Karakterler
 - **Oyuncu.** Adı yok, numarası var (öneri: yakasında "No. 1.000.000.001" gibi şaka bir numara). Co-op'ta her maymunun rengi farklı ([[Design/Art Design]] §3 oyuncu renkleri aynen kullanılabilir).
@@ -45,7 +46,7 @@ Mevcut döngü *muz sat → para → upgrade*. Yeni hikâyede muzlar satılmıyo
 | Para ($) | **Muz Coin** (ikon: taçlı muz sikkesi) |
 | "Satılan muz" | **"Çukura atılan"** |
 | Şirket Terminali | **Kraliyet Ambarı** (Ustabaşı'nın tezgâhı) |
-| Prestige "Terfi" / Şirket Hissesi | Bkz. Final ve prestige |
+| Prestige "Terfi" / Şirket Hissesi | **"Yeni Köle"** / **Efsane** puanı |
 
 Alternatif **(B):** para hiç yok; aletler aşama ödülü olarak verilir. Bu, upgrade ağacını ve tüm ekonomiyi değiştirir, önermiyorum.
 
@@ -74,7 +75,7 @@ Yığın aşamaları ([[Tech/Optimizasyon]] L1, `PileStages`) zaten bir kutlama 
 ## Final ve prestige
 - **Final (karar 2026-12-06):** son muz çukura düşer; çukurun altındaki boru hattı ve Petra'nın kargo gemileri açığa çıkar. Köle özgürlüğünü ister, **Petra sözünü tutmaz ve onu idam ettirir** — sırrını bilen kimse kalmamalı. Ardından istatistik ekranı ([[Design/Oynanis]] "Final ve prestige").
 - **Öneri (idam sahnesi):** idam, çukura atılmak olsun: 1 milyar muzu attığın çukura son olarak sen atılırsın. Kamera boru hattından aşağı kayar, ekran kararır. Sert ama oyunun kendi diliyle; kan yok.
-- **Öneri (prestige "Yeni Köle"):** eski "Kurtarıcı" önerisi ölen oyuncuyla çelişiyor. Yerine: yeni bir gemi yeni bir maymun getirir, yığın yine 1 milyar. Önceki kölenin efsanesi (duvar yazıları, köle kulübesinde bir anıt, fısıldanan hikâye) kalıcı bir çarpan verir, ör. **"Efsane"** puanı. Her tur ipuçları daha erken gelir; ileride gizli bir "isyan" sonu açılabilir (açık soru).
+- **Prestige "Yeni Köle" (karar 2026-12-06):** yeni bir gemi yeni bir maymun getirir, yığın yine 1 milyar. Önceki kölenin efsanesi (duvar yazıları, köle kulübesinde bir anıt, fısıldanan hikâye) kalıcı bir çarpan verir, ör. **"Efsane"** puanı. Her tur ipuçları daha erken gelir; ileride gizli bir "isyan" sonu açılabilir (açık soru). Çarpan mekaniği eski "Şirket Hissesi" ile aynı (ör. +%25 akış veya değer, seçmeli; 2. tur ~%50 süre).
 
 ## Nasıl anlatılır (FPS, az metin)
 - **Ara sahne yok ya da çok kısa.** Hikâye oyuncunun elinden kontrolü almaz; duyurular oynarken altyazıyla gelir.
@@ -94,4 +95,5 @@ Yığın aşamaları ([[Tech/Optimizasyon]] L1, `PileStages`) zaten bir kutlama 
 - [x] Final → Petra sözünü tutmaz, köleyi idam ettirir
 - [ ] İdam nasıl gösterilir? (öneri: oyuncu çukura atılır)
 - [ ] Petra ne? (maymun / babun / başka bir hayvan / insan)
-- [ ] Prestige: "Yeni Köle" + "Efsane" çarpanı uygun mu? Tekrarlanan turlardan sonra gizli bir isyan/iyi son olsun mu?
+- [x] Prestige → "Yeni Köle" + "Efsane" çarpanı
+- [ ] Birkaç turdan sonra gizli bir isyan / iyi son açılsın mı?

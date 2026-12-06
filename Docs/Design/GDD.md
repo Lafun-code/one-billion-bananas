@@ -27,7 +27,7 @@ Ada krallığı Bananapetria'ya köle olarak getirilen bir maymunsun; kibirli Mu
 | Oyuncu | 1-4 coop hedef; önce tek oyunculu, online sonra |
 | Harita | Tek sahil haritası, upgrade'lerle büyür |
 | Maymunlar | Sadece atmosfer |
-| Son | 1 milyar = final sahnesi + prestige ("Terfi") |
+| Son | 1 milyar = final sahnesi (Petra oyuncuyu idam ettirir) + prestige ("Yeni Köle") |
 | Ölçek | Muz ≈46 cm (gerçek boyun ×2,2), yığın 15 m yarıçap / 10 m yükseklik |
 | Çevre asset'leri | Hazır itch.io paketleri ([[Assets/Tropikal Assetler]]); ağaç/bitki koddan üretilmez |
 | Büyük yığın | Mantıksal sayı + görsel yığın; fizikli muzlar sınırlı havuz |
@@ -35,6 +35,6 @@ Ada krallığı Bananapetria'ya köle olarak getirilen bir maymunsun; kibirli Mu
 | Çukurun sırrı | Petra'nın gizli muz imparatorluğu: çukur bir boru hattına açılır, muzlar gizlice dünyaya satılır; geç kademeler (konveyör, top, gemi) ipuçlarını taşır |
 
 ## Açık sorular
-- [ ] Hikâye açık soruları (idam sahnesi, prestige "Yeni Köle"): [[Hikaye/Oyun Hikayesi]]
+- [ ] Hikâye açık soruları (idam sahnesi, gizli isyan sonu): [[Hikaye/Oyun Hikayesi]]
 - [ ] Muz türleri genişletilsin mi (şimdilik normal / altın / ezik)
 - Diğerleri ilgili dokümanların sonunda.
