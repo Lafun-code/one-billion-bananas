@@ -133,7 +133,7 @@ Tek harita, başlangıçta küçük; **Tesis** upgrade'leri ile kademeli açıl�
 Coop'ta süre kısalır (ortak cüzdan, paralel taşıma), ama maliyetler oyuncu sayısıyla hafif ölçeklenebilir (öneri, açık soru).
 
 ## Final ve prestige
-- **Hikâye notu:** final sahnesi çukurun sırrını açar, prestige için "Kurtarıcı" önerisi: [[Hikaye/Oyun Hikayesi#Final ve prestige (öneri)]].
+- **Hikâye notu:** final sahnesi çukurun sırrını açar: çukur Petra'nın gizli boru hattına açılıyor, muzlar onun kargo gemileriyle dünyaya satılıyor (karar 2026-12-06). Geç kademelerin tesisleri (boru hattı / kargo gemisi) bu ipucunu oyun boyunca taşır. prestige için "Kurtarıcı" önerisi: [[Hikaye/Oyun Hikayesi#Final ve prestige (öneri)]].
 - **Final:** son muz satıldığında yığının olduğu yer boş kum; maymun CEO helikopter/tekneyle gelir, kısa komik sahne, "Ayın Muzcusu" plaketi. İstatistik ekranı (toplam süre, en çok fırlatılan muz, altın muz sayısı...).
 - **Prestige — "Terfi":** yeni bir sahil vardiyası başlar, yığın yeniden 1 milyar. Kazanılan **Şirket Hissesi** kalıcı çarpan verir (ör. +%25 akış veya değer, seçmeli). Bir sonraki tur daha hızlı biter (hedef: 2. tur ~%50 süre).
 - Prestige'de kozmetik ödüller: üniforma renkleri, şapkalar, el modeli skin'leri.

@@ -17,6 +17,7 @@
 | Oyuncu | Adaya getirilmiş bir maymun; co-op'ta 1-4 maymun |
 | Hedef | 1 milyar muzu çukura atmak → özgürlük |
 | Gizem | Muzların neden çukura atıldığı bilinmiyor |
+| Çukurun sırrı | **Petra'nın gizli muz imparatorluğu** (karar 2026-12-06): çukur yeraltı boru hattına açılır, Petra muzları gizlice dünyaya satar |
 
 ## Karakterler
 - **Oyuncu.** Adı yok, numarası var (öneri: yakasında "No. 1.000.000.001" gibi şaka bir numara). Co-op'ta her maymunun rengi farklı ([[Design/Art Design]] §3 oyuncu renkleri aynen kullanılabilir).
@@ -44,13 +45,15 @@ Mevcut döngü *muz sat → para → upgrade*. Yeni hikâyede muzlar satılmıyo
 
 Alternatif **(B):** para hiç yok; aletler aşama ödülü olarak verilir. Bu, upgrade ağacını ve tüm ekonomiyi değiştirir, önermiyorum.
 
-## Çukurun sırrı (final için seçenekler)
-1. **Petra'nın gizli muz imparatorluğu (önerilen).** Çukur aslında bir yeraltı boru hattına açılıyor. Petra muzları gizlice dünyaya satıp servet yapıyor; maymunların bedava emeği onun hazinesi. Oynanış'taki geç kademelerle (konveyör, muz topu, **kargo gemisi / boru hattı**) çok iyi örtüşür: oyuncu ilerledikçe tesisler ipucu verir. Final: maymunlar gerçeği öğrenir, Petra'yı tahtından indirir ya da şirketi devralır.
+## Çukurun sırrı
+**Karar (2026-12-06): seçenek 1.** Diğerleri kayıt için duruyor.
+
+1. **Petra'nın gizli muz imparatorluğu (SEÇİLDİ).** Çukur aslında bir yeraltı boru hattına açılıyor. Petra muzları gizlice dünyaya satıp servet yapıyor; maymunların bedava emeği onun hazinesi. Oynanış'taki geç kademelerle (konveyör, muz topu, **kargo gemisi / boru hattı**) çok iyi örtüşür: oyuncu ilerledikçe tesisler ipucu verir. Final: maymunlar gerçeği öğrenir, Petra'yı tahtından indirir ya da şirketi devralır.
 2. **Uyuyan dev.** Çukurun dibinde uyuyan dev bir yaratık var; Petra onu muzla doyuruyor ki uyanmasın. Son muzla yaratık tok ve mutlu uyanır, Petra'yı kovalar. Daha masalsı ve komik, ama mekaniklere bağı zayıf.
 3. **Batan ada.** 1 milyar muz adayı batırıyor, çukur bir tahliye deliği. Petra bunu kibrinden saklıyor. İyi bir "aşama = ada yükseliyor" görseli verir, ama harita teknik olarak değişmeli.
 
 ## Aşamalarla anlatım (yeni yığın aşamaları sistemiyle)
-Yığın aşamaları ([[Tech/Optimizasyon]] L1, `PileStages`) zaten bir kutlama anı üretiyor. **Öneri:** her aşama bir hikâye anı olsun. Kısa, altyazılı bir Petra duyurusu ve çevrede küçük bir değişiklik (seçenek 1'e göre örnek):
+Yığın aşamaları ([[Tech/Optimizasyon]] L1, `PileStages`) zaten bir kutlama anı üretiyor. **Öneri:** her aşama bir hikâye anı olsun. Kısa, altyazılı bir Petra duyurusu ve çevrede küçük bir değişiklik. İpuçları seçilen sırra (boru hattı + gizli ihracat) doğru birikir:
 
 | Aşama | Hikâye anı |
 |---|---|
@@ -65,7 +68,7 @@ Yığın aşamaları ([[Tech/Optimizasyon]] L1, `PileStages`) zaten bir kutlama 
 | Bitti | Sır açığa çıkar → final sahnesi. |
 
 ## Final ve prestige (öneri)
-- **Final:** son muz çukura düşer, sır açığa çıkar (seçilen seçenek), maymunlar özgür. Kısa komik sahne + istatistik ekranı ([[Design/Oynanis]] "Final ve prestige").
+- **Final:** son muz çukura düşer; çukurun altındaki boru hattı ve Petra'nın kargo gemileri açığa çıkar, maymunlar gerçeği öğrenir ve özgür kalır. Açık: Petra'nın sonu (tahttan inme / kaçış / maymunların işi devralması). Kısa komik sahne + istatistik ekranı ([[Design/Oynanis]] "Final ve prestige").
 - **Prestige "Terfi" yerine "Kurtarıcı":** özgür kalan oyuncu, Petra'nın başka bir adasındaki maymunları kurtarmak için geri döner. Yeni adada yığın yine 1 milyar. Kazanılan kalıcı çarpanın adı **"Özgür Maymun Dayanışması"** gibi bir şey olabilir. Her tur, haritada yeni bir ada ve yeni bir Petra fermanı demek.
 
 ## Nasıl anlatılır (FPS, az metin)
@@ -82,6 +85,7 @@ Yığın aşamaları ([[Tech/Optimizasyon]] L1, `PileStages`) zaten bir kutlama 
 ## Açık sorular
 - [ ] "Köle" mi, "tutsak işçi" mi, "Kraliyet Mecburi Muz Hizmeti" mi?
 - [ ] Para birimi: "Muz Fişi" mi, başka bir ad mı? (Öneri A kabul mü?)
-- [ ] Çukurun sırrı: 1, 2 ya da 3?
+- [x] Çukurun sırrı → 1: Petra'nın gizli muz imparatorluğu
+- [ ] Finalde Petra'ya ne olur? (tahttan iner / gemiyle kaçar / maymunlar ticareti devralır)
 - [ ] Petra ne? (maymun / babun / başka bir hayvan / insan)
 - [ ] Prestige "Kurtarıcı" yaklaşımı uygun mu?

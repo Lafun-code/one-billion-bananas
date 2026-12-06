@@ -32,8 +32,9 @@ Ada krallığı Bananapetria'ya tutsak olarak getirilen bir maymunsun; kibirli M
 | Çevre asset'leri | Hazır itch.io paketleri ([[Assets/Tropikal Assetler]]); ağaç/bitki koddan üretilmez |
 | Büyük yığın | Mantıksal sayı + görsel yığın; fizikli muzlar sınırlı havuz |
 | Hikâye | Bananapetria ada krallığı, Muz Kralı Petra; oyuncu tutsak bir maymun, 1 milyar muz çukura → özgürlük (eski "maymun şirketi" fikrinin yerine). Mekanikler aynı, terimler [[Hikaye/Oyun Hikayesi]]'ndeki tabloya göre değişecek |
+| Çukurun sırrı | Petra'nın gizli muz imparatorluğu: çukur bir boru hattına açılır, muzlar gizlice dünyaya satılır; geç kademeler (konveyör, top, gemi) ipuçlarını taşır |
 
 ## Açık sorular
-- [ ] Hikâye açık soruları (ton, para birimi adı, çukurun sırrı): [[Hikaye/Oyun Hikayesi]]
+- [ ] Hikâye açık soruları (ton, para birimi adı, Petra'nın finaldeki sonu): [[Hikaye/Oyun Hikayesi]]
 - [ ] Muz türleri genişletilsin mi (şimdilik normal / altın / ezik)
 - Diğerleri ilgili dokümanların sonunda.
