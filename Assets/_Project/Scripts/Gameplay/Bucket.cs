@@ -8,9 +8,10 @@ namespace BillionBananas.Gameplay
     /// Carryable tool. Holds bananas as a number only (no physics bananas); the visual shows
     /// 0–8 fake bananas by fill ratio. A dropped bucket keeps its contents (they stay InFlight).
     /// </summary>
-    public sealed class Bucket : MonoBehaviour, IInteractable
+    public sealed class Bucket : MonoBehaviour, IInteractable, ICarrier
     {
         private const string PromptText = "E: kovayı al";
+        private const string LabelText = "Kova";
         private const int MaxVisualBananas = 8;
 
         public GameSession Session;
@@ -29,6 +30,8 @@ namespace BillionBananas.Gameplay
         public long Count { get; private set; }
         public bool IsHeld { get; private set; }
         public string Prompt => PromptText;
+        public string Label => LabelText;
+        long ICarrier.Capacity => _capacity;
         public event Action Changed;
 
         public int Capacity

@@ -28,6 +28,9 @@ namespace BillionBananas.Gameplay
 
         public bool InputEnabled => _inputEnabled;
 
+        /// <summary>Set by tools that slow the player down (e.g. pushing the wheelbarrow).</summary>
+        public float SpeedMultiplier { get; set; } = 1f;
+
         public float WalkSpeed =>
             Session != null && SpeedUpgrade != null ? Session.Upgrades.Value(SpeedUpgrade) : BaseSpeed;
 
@@ -76,7 +79,7 @@ namespace BillionBananas.Gameplay
 
             Vector2 input = _inputEnabled ? Vector2.ClampMagnitude(_move.ReadValue<Vector2>(), 1f) : Vector2.zero;
             bool sprinting = _inputEnabled && _sprint.IsPressed() && input.y > 0.1f;
-            float speed = WalkSpeed * (sprinting ? SprintMultiplier : 1f);
+            float speed = WalkSpeed * SpeedMultiplier * (sprinting ? SprintMultiplier : 1f);
             Vector3 horizontal = (transform.right * input.x + transform.forward * input.y) * speed;
 
             if (_cc.isGrounded)

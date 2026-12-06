@@ -2,6 +2,7 @@ using BillionBananas.Core;
 using BillionBananas.Gameplay;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace BillionBananas.UI
@@ -17,7 +18,7 @@ namespace BillionBananas.UI
         public TMP_Text SoldText;
         public TMP_Text PromptText;
         public TMP_Text SaleText;
-        public TMP_Text BucketText;
+        [FormerlySerializedAs("BucketText")] public TMP_Text CarrierText;
         public Image ChargeFill;
         public GameObject ChargeRoot;
         public float SaleFadeTime = 1.2f;
@@ -25,7 +26,7 @@ namespace BillionBananas.UI
         private string _lastPrompt;
         private double _recentSale;
         private float _saleTime = -10f;
-        private Bucket _shownBucket;
+        private ICarrier _shownCarrier;
 
         private void OnEnable()
         {
@@ -46,23 +47,23 @@ namespace BillionBananas.UI
                 Session.Upgrades.Changed -= RefreshCounters;
             }
             if (SellBox != null) SellBox.Sold -= OnSold;
-            WatchBucket(null);
+            WatchCarrier(null);
         }
 
-        private void WatchBucket(Bucket bucket)
+        private void WatchCarrier(ICarrier carrier)
         {
-            if (_shownBucket == bucket) return;
-            if (_shownBucket != null) _shownBucket.Changed -= RefreshBucket;
-            _shownBucket = bucket;
-            if (_shownBucket != null) _shownBucket.Changed += RefreshBucket;
-            if (BucketText != null) BucketText.gameObject.SetActive(_shownBucket != null);
-            RefreshBucket();
+            if (ReferenceEquals(_shownCarrier, carrier)) return;
+            if (_shownCarrier != null) _shownCarrier.Changed -= RefreshCarrier;
+            _shownCarrier = carrier;
+            if (_shownCarrier != null) _shownCarrier.Changed += RefreshCarrier;
+            if (CarrierText != null) CarrierText.gameObject.SetActive(_shownCarrier != null);
+            RefreshCarrier();
         }
 
-        private void RefreshBucket()
+        private void RefreshCarrier()
         {
-            if (_shownBucket == null || BucketText == null) return;
-            BucketText.text = "Kova: " + NumberFormat.Grouped(_shownBucket.Count) + " / " + NumberFormat.Grouped(_shownBucket.Capacity);
+            if (_shownCarrier == null || CarrierText == null) return;
+            CarrierText.text = _shownCarrier.Label + ": " + NumberFormat.Grouped(_shownCarrier.Count) + " / " + NumberFormat.Grouped(_shownCarrier.Capacity);
         }
 
         private void RefreshCounters()
@@ -97,7 +98,8 @@ namespace BillionBananas.UI
                 bool charging = Hands.IsCharging;
                 if (ChargeRoot != null && ChargeRoot.activeSelf != charging) ChargeRoot.SetActive(charging);
                 if (charging && ChargeFill != null) ChargeFill.fillAmount = Hands.Charge01;
-                if (Hands.HeldBucket != _shownBucket) WatchBucket(Hands.HeldBucket);
+                var carrier = Hands.HeldCarrier;
+                if (!ReferenceEquals(carrier, _shownCarrier)) WatchCarrier(carrier);
             }
 
             if (SaleText != null)

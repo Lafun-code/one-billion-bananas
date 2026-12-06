@@ -17,6 +17,9 @@ namespace BillionBananas.Gameplay
         public const string PromptBucketFull = "Kova dolu — tezgâha götür";
         public const string PromptBucketEmpty = "Sol tık: kovayı tezgâha boşalt";
         public const string PromptBucketHolding = "E / Sağ tık: kovayı bırak";
+        public const string PromptWheelbarrowFill = "Sol tık basılı tut: arabayı doldur";
+        public const string PromptWheelbarrowFull = "Araba dolu — satış rampasına it";
+        public const string PromptWheelbarrowHolding = "Satış rampasına it  ·  E / Sağ tık: bırak";
 
         public InputActionAsset Actions;
         public Camera Cam;
@@ -34,6 +37,10 @@ namespace BillionBananas.Gameplay
         public LayerMask InteractMask = Physics.DefaultRaycastLayers;
         [Tooltip("Held bucket position relative to HoldAnchor.")]
         public Vector3 BucketHoldOffset = new Vector3(0.3f, -0.62f, 0.45f);
+        [Tooltip("Pushed wheelbarrow position relative to the player root (feet).")]
+        public Vector3 WheelbarrowHoldOffset = new Vector3(0f, 0.02f, 1.35f);
+        [Tooltip("Walk speed multiplier while pushing the wheelbarrow.")]
+        public float WheelbarrowSpeedMultiplier = 0.8f;
 
         private readonly List<Banana> _held = new List<Banana>();
         private readonly List<Banana> _spawnBuffer = new List<Banana>();
@@ -41,12 +48,17 @@ namespace BillionBananas.Gameplay
         private bool _inputEnabled = true;
         private bool _charging;
         private float _chargeStart;
+        private FirstPersonController _mover;
 
         public string CurrentPrompt { get; private set; } = "";
         public float Charge01 { get; private set; }
         public int HeldCount => _held.Count;
         public bool IsCharging => _charging;
         public Bucket HeldBucket { get; private set; }
+        public Wheelbarrow HeldWheelbarrow { get; private set; }
+
+        /// <summary>The bulk carrier in hand (bucket or wheelbarrow), for the HUD; null if none.</summary>
+        public ICarrier HeldCarrier => HeldBucket != null ? HeldBucket : (ICarrier)HeldWheelbarrow;
 
         /// <summary>What the crosshair is on this frame (may be null).</summary>
         public RaycastHit? LookHit { get; private set; }
@@ -65,6 +77,7 @@ namespace BillionBananas.Gameplay
                 _interact = Actions.FindAction("Player/Interact", true);
             }
             if (Cam == null) Cam = GetComponentInChildren<Camera>();
+            _mover = GetComponent<FirstPersonController>();
         }
 
         private void OnEnable()
@@ -107,6 +120,12 @@ namespace BillionBananas.Gameplay
                 lookInteractable = col.GetComponentInParent<IInteractable>();
                 lookSellBox = col.GetComponentInParent<SellBox>();
                 if (lookSellBox == null) lookSellBox = col.transform.root.GetComponentInChildren<SellBox>();
+            }
+
+            if (HeldWheelbarrow != null)
+            {
+                UpdateWithWheelbarrow(lookPile, lookInteractable);
+                return;
             }
 
             if (HeldBucket != null)
@@ -166,10 +185,65 @@ namespace BillionBananas.Gameplay
             else CurrentPrompt = PromptBucketHolding;
         }
 
+        private void UpdateWithWheelbarrow(BananaPile lookPile, IInteractable lookInteractable)
+        {
+            Charge01 = 0f;
+            _charging = false;
+            var wb = HeldWheelbarrow;
+            bool otherInteractable = lookInteractable != null && !(lookInteractable is Wheelbarrow) && !(lookInteractable is Bucket);
+
+            if (_interact.WasPressedThisFrame())
+            {
+                if (otherInteractable) lookInteractable.Interact(this);
+                else ReleaseWheelbarrow();
+            }
+            else if (_drop.WasPressedThisFrame()) ReleaseWheelbarrow();
+            else if (lookPile != null && _grab.IsPressed()) wb.FillFor(Session, Time.deltaTime);
+            else wb.StopFilling();
+
+            if (HeldWheelbarrow == null) { CurrentPrompt = ""; return; }
+            if (lookPile != null)
+                CurrentPrompt = Session != null && Session.Economy.PileRemaining == 0 ? PromptPileEmpty
+                    : wb.IsFull ? PromptWheelbarrowFull : PromptWheelbarrowFill;
+            else if (otherInteractable) CurrentPrompt = lookInteractable.Prompt;
+            else CurrentPrompt = PromptWheelbarrowHolding;
+        }
+
+        /// <summary>Grabs the wheelbarrow handles; bananas and a bucket in hand are put down first.</summary>
+        public void PickUpWheelbarrow(Wheelbarrow wb)
+        {
+            if (wb == null || HeldWheelbarrow != null || wb.IsHeld) return;
+            DropAll();
+            if (HeldBucket != null) DropBucket();
+            HeldWheelbarrow = wb;
+            wb.SetHeld(true, transform);
+            wb.transform.localPosition = WheelbarrowHoldOffset;
+            wb.transform.localRotation = Quaternion.identity;
+            if (_mover != null) _mover.SpeedMultiplier = WheelbarrowSpeedMultiplier;
+        }
+
+        /// <summary>Lets go of the wheelbarrow in front of the player (pulled back from walls); it keeps its contents.</summary>
+        public void ReleaseWheelbarrow()
+        {
+            var wb = HeldWheelbarrow;
+            if (wb == null) return;
+            HeldWheelbarrow = null;
+            if (_mover != null) _mover.SpeedMultiplier = 1f;
+            Vector3 origin = transform.position + Vector3.up * 0.5f;
+            float distance = WheelbarrowHoldOffset.z;
+            if (Physics.SphereCast(origin, 0.4f, transform.forward, out RaycastHit hit, distance, InteractMask,
+                    QueryTriggerInteraction.Ignore))
+                distance = Mathf.Max(0f, hit.distance - 0.05f);
+            wb.SetHeld(false, null); // after the cast: re-enabled colliders must not hit themselves
+            Vector3 spot = transform.position + transform.forward * distance;
+            spot.y = transform.position.y + WheelbarrowHoldOffset.y;
+            wb.transform.SetPositionAndRotation(spot, Quaternion.Euler(0f, transform.eulerAngles.y, 0f));
+        }
+
         /// <summary>Picks up a bucket; bananas in hand are dropped first.</summary>
         public void PickUpBucket(Bucket bucket)
         {
-            if (bucket == null || HeldBucket != null || bucket.IsHeld) return;
+            if (bucket == null || HeldBucket != null || HeldWheelbarrow != null || bucket.IsHeld) return;
             DropAll();
             HeldBucket = bucket;
             bucket.SetHeld(true, HoldAnchor);
