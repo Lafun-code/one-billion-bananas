@@ -64,7 +64,10 @@ namespace BillionBananas.Gameplay
             if (_ambience != null && _ambience.clip != null) _ambience.Play();
         }
 
-        private static AudioClip Make(PlaceholderSynth.Kind kind, string name)
+        private static AudioClip Make(PlaceholderSynth.Kind kind, string name) => MakeClip(kind, name);
+
+        /// <summary>Builds a placeholder clip (for components that need extra sounds).</summary>
+        public static AudioClip MakeClip(PlaceholderSynth.Kind kind, string name)
         {
             float[] data = PlaceholderSynth.Make(kind);
             var clip = AudioClip.Create(name, data.Length, 1, PlaceholderSynth.DefaultSampleRate, false);

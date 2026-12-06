@@ -61,6 +61,16 @@ namespace BillionBananas.Core
             Changed?.Invoke();
         }
 
+        /// <summary>New run (prestige "Yeni Köle"): full pile, nothing sold, no money.</summary>
+        public void Reset(long pile = TotalBananas)
+        {
+            PileRemaining = Math.Max(0, pile);
+            BananasSold = 0;
+            InFlight = 0;
+            Money = 0;
+            Changed?.Invoke();
+        }
+
         /// <summary>Grants money without selling (debug / future rewards). Non-positive amounts are ignored.</summary>
         public void AddMoney(double amount)
         {

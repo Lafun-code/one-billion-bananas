@@ -65,6 +65,9 @@ namespace BillionBananas.Core
         public int Stage { get; private set; } = -1;
         public int Highest { get; private set; } = -1;
 
+        /// <summary>New run: stages already seen are celebrated again from the current one on.</summary>
+        public void ForgetHighest() => Highest = Stage;
+
         /// <summary>Returns true if the stage changed; <paramref name="firstTime"/> is true for a new highest stage.</summary>
         public bool Update(int stage, out int previous, out bool firstTime)
         {

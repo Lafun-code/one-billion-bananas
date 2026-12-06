@@ -12,11 +12,26 @@ namespace BillionBananas.Gameplay
     {
         public UpgradeDefinition[] Catalog = new UpgradeDefinition[0];
         public double BaseBananaValue = 1;
+        [Tooltip("Efsane: value bonus per finished run (prestige 'Yeni Köle').")]
+        public double LegendBonus = 0.25;
 
         private EconomyState _economy;
         private UpgradeState _upgrades;
 
         private readonly PileStageTracker _stage = new PileStageTracker();
+        private readonly RunStats _stats = new RunStats();
+        private bool _completed;
+
+        /// <summary>Finished runs (prestige count). Each adds <see cref="LegendBonus"/> to the banana value.</summary>
+        public int Legends { get; private set; }
+
+        public RunStats Stats => _stats;
+
+        /// <summary>The last banana went into the pit (once per run) — the finale starts.</summary>
+        public event Action Completed;
+
+        /// <summary>A new run started ("Yeni Köle").</summary>
+        public event Action Prestiged;
 
         public EconomyState Economy
         {
@@ -26,6 +41,7 @@ namespace BillionBananas.Gameplay
                 {
                     _economy = new EconomyState();
                     _economy.Changed += UpdatePileStage;
+                    _economy.Changed += CheckCompleted; // after the stage events: the pile is already shown empty
                     UpdatePileStage();
                 }
                 return _economy;
@@ -54,7 +70,7 @@ namespace BillionBananas.Gameplay
         {
             get
             {
-                double v = BaseBananaValue;
+                double v = BaseBananaValue * (1.0 + LegendBonus * Legends);
                 if (Catalog == null) return v;
                 foreach (var def in Catalog)
                     if (def != null && def.Branch == UpgradeBranch.Value && def.Mode == ValueMode.Multiply)
@@ -67,7 +83,15 @@ namespace BillionBananas.Gameplay
 
         public void RequestReturn(long count) => Economy.ReturnToPile(count);
 
-        public void RequestSell(long count) => Economy.Sell(count, CurrentBananaValue);
+        public void RequestSell(long count)
+        {
+            long before = Economy.BananasSold;
+            double value = CurrentBananaValue;
+            Economy.Sell(count, value);
+            long sold = Economy.BananasSold - before;
+            _stats.ByHand += sold;
+            _stats.CoinsEarned += sold * value;
+        }
 
         public bool RequestBuyUpgrade(UpgradeDefinition def) => Upgrades.TryBuy(def, Economy);
 
@@ -76,7 +100,11 @@ namespace BillionBananas.Gameplay
         public long RequestAutoMove(long count)
         {
             long taken = Economy.TakeFromPile(count);
-            if (taken > 0) Economy.Sell(taken, CurrentBananaValue);
+            if (taken <= 0) return 0;
+            double value = CurrentBananaValue;
+            _stats.ByMachine += taken;
+            _stats.CoinsEarned += taken * value;
+            Economy.Sell(taken, value);
             return taken;
         }
 
@@ -104,6 +132,25 @@ namespace BillionBananas.Gameplay
             e.Sell(taken, 0);
         }
 
+        /// <summary>Prestige "Yeni Köle": only after the finale. Full pile, no coins, no upgrades, +1 Efsane.</summary>
+        public bool RequestPrestige()
+        {
+            if (!_completed) return false;
+            Legends++;
+            _completed = false;
+            _stats.Reset();
+            Upgrades.Reset();
+            Economy.Reset();       // raises PileStageChanged(Empty → full)
+            _stage.ForgetHighest(); // every stage is celebrated again
+            Prestiged?.Invoke();
+            return true;
+        }
+
+        private void Update()
+        {
+            if (!_completed) _stats.Seconds += Time.deltaTime;
+        }
+
         private void UpdatePileStage()
         {
             if (!_stage.Update(PileStages.StageFor(_economy), out int previous, out bool firstTime)) return;
@@ -113,6 +160,24 @@ namespace BillionBananas.Gameplay
         }
 
         /// <summary>Prototype debug helper (Inspector context menu).</summary>
+        /// <summary>Debug (F8): drops the whole pile but the last banana into the pit (no coins).</summary>
+        [ContextMenu("Debug_AlmostFinish")]
+        public void RequestDebugAlmostFinish()
+        {
+            var e = Economy;
+            long n = e.PileRemaining - 1;
+            if (n <= 0) return;
+            long taken = e.TakeFromPile(n);
+            e.Sell(taken, 0);
+        }
+
+        private void CheckCompleted()
+        {
+            if (_completed || _economy == null || !_economy.IsComplete) return;
+            _completed = true;
+            Completed?.Invoke();
+        }
+
         [ContextMenu("Debug_AddMoney1000")]
         public void Debug_AddMoney1000() => Economy.AddMoney(1000);
 

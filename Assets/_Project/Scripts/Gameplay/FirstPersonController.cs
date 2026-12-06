@@ -65,6 +65,14 @@ namespace BillionBananas.Gameplay
             Cursor.visible = !enabled;
         }
 
+        /// <summary>Sets the view directly (cut-scenes, respawn): body yaw in world degrees, camera pitch.</summary>
+        public void SetLook(float yaw, float pitch)
+        {
+            transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            _pitch = Mathf.Clamp(pitch, -85f, 85f);
+            if (CameraPivot != null) CameraPivot.localRotation = Quaternion.Euler(_pitch, 0f, 0f);
+        }
+
         private void Update()
         {
             if (_move == null) return;

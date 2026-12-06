@@ -8,7 +8,7 @@ namespace BillionBananas.Core
     /// </summary>
     public static class PlaceholderSynth
     {
-        public enum Kind { Grab, Throw, Sell, Coin, StageUp, Waves }
+        public enum Kind { Grab, Throw, Sell, Coin, StageUp, Waves, Mumble, Horn }
 
         public const int DefaultSampleRate = 44100;
 
@@ -22,6 +22,8 @@ namespace BillionBananas.Core
                 case Kind.Coin: return Coin(sampleRate);
                 case Kind.StageUp: return StageUp(sampleRate);
                 case Kind.Waves: return Waves(sampleRate);
+                case Kind.Mumble: return Mumble(sampleRate);
+                case Kind.Horn: return Horn(sampleRate);
                 default: throw new ArgumentOutOfRangeException(nameof(kind));
             }
         }
@@ -158,6 +160,52 @@ namespace BillionBananas.Core
             double ph = 2 * Math.PI * freq * t;
             return (Math.Sin(ph) + 0.4 * Math.Sin(ph * 2.76) + 0.2 * Math.Sin(ph * 5.4))
                    * Attack(i, sr, 0.002) * Math.Exp(-t * decay);
+        }
+
+        /// <summary>Pompous monkey gibberish: a buzzy voice with vowel-like formant hops and a falling, haughty contour.</summary>
+        private static float[] Mumble(int sr)
+        {
+            var rng = new Random(37);
+            var s = new float[(int)(sr * 0.9f)];
+            double phase = 0, f1Phase = 0, f2Phase = 0;
+            double[] f1 = { 700, 400, 600, 300, 650 };
+            double[] f2 = { 1200, 2000, 1000, 2300, 1100 };
+            int syllables = 5;
+            for (int i = 0; i < s.Length; i++)
+            {
+                double t = (double)i / s.Length;
+                int syl = Math.Min(syllables - 1, (int)(t * syllables));
+                double inSyl = t * syllables - syl;
+                double pitch = 210 - 70 * t + 25 * Math.Sin(t * 9.0);
+                phase += 2 * Math.PI * pitch / sr;
+                f1Phase += 2 * Math.PI * f1[syl] / sr;
+                f2Phase += 2 * Math.PI * f2[syl] / sr;
+                // Glottal-ish pulse train shaped by two formants.
+                double pulse = Math.Pow(0.5 + 0.5 * Math.Sin(phase), 6);
+                double voice = pulse * (0.7 * Math.Sin(f1Phase) + 0.35 * Math.Sin(f2Phase));
+                double env = Math.Sin(Math.PI * inSyl) * (1 - 0.35 * t);
+                s[i] = (float)(voice * env + (rng.NextDouble() * 2 - 1) * 0.01 * env);
+            }
+            return Normalize(s, 0.6f);
+        }
+
+        /// <summary>Distant ship horn: two detuned low saws, slow swell, long tail.</summary>
+        private static float[] Horn(int sr)
+        {
+            var s = new float[(int)(sr * 2.4f)];
+            double p1 = 0, p2 = 0;
+            float lp = 0;
+            for (int i = 0; i < s.Length; i++)
+            {
+                double t = (double)i / s.Length;
+                p1 += 110.0 / sr;
+                p2 += 111.3 / sr;
+                double saw = (p1 % 1.0) * 2 - 1 + ((p2 % 1.0) * 2 - 1);
+                lp += 0.06f * ((float)saw - lp);
+                double env = Math.Min(1, t / 0.15) * (t < 0.7 ? 1 : Math.Max(0, 1 - (t - 0.7) / 0.3));
+                s[i] = (float)(lp * env);
+            }
+            return Normalize(s, 0.55f);
         }
 
         private static double Attack(int i, int sr, double seconds)

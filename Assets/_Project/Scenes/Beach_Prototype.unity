@@ -804,6 +804,87 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7475136501160469128, guid: 56b22528e4a76fb499e8f3d0f8e6f59c, type: 3}
   m_PrefabInstance: {fileID: 57684353}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &59975271
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 59975274}
+  - component: {fileID: 59975273}
+  - component: {fileID: 59975272}
+  m_Layer: 0
+  m_Name: Story
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &59975272
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 59975271}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53c099d9f9d54544c965e6388ae5e7d2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BillionBananas.Gameplay::BillionBananas.Gameplay.FinaleDirector
+  Session: {fileID: 318073272}
+  Story: {fileID: 59975273}
+  Audio: {fileID: 2065054105}
+  Player: {fileID: 88707673529098393}
+  Hands: {fileID: 88707673529098392}
+  Terminal: {fileID: 1693053615}
+  Petra: {fileID: 1215651726}
+  Guards:
+  - {fileID: 1215651725}
+  - {fileID: 1215651724}
+  Pit: {fileID: 1095144140}
+  EdgeDirection: {x: 1, y: 0, z: -1}
+  GuardWalkTime: 2.2
+  MarchTime: 2.8
+  FallTime: 1.9
+  CardTime: 3.8
+--- !u!114 &59975273
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 59975271}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00ef7a035840e3e4fb56d5adbbe97db7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BillionBananas.Gameplay::BillionBananas.Gameplay.StoryDirector
+  Session: {fileID: 318073272}
+  Pit: {fileID: 1095144139}
+  Audio: {fileID: 2065054105}
+  Petra: {fileID: 1215651726}
+  PitBarkChance: 0.12
+  BarkCooldown: 25
+  IdleAfter: 50
+  IntroDelay: 1.5
+--- !u!4 &59975274
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 59975271}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &61398842
 GameObject:
   m_ObjectHideFlags: 0
@@ -2666,6 +2747,64 @@ Transform:
   - {fileID: 538694020}
   m_Father: {fileID: 2089145685}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &219766942
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 219766943}
+  - component: {fileID: 219766944}
+  m_Layer: 0
+  m_Name: FinaleScreen
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &219766943
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 219766942}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1199625115}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &219766944
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 219766942}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf9be1032a318b74980da9f52e8f7ba5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BillionBananas.UI::BillionBananas.UI.FinaleScreen
+  Finale: {fileID: 59975272}
+  HideWhileRunning:
+  - {fileID: 1813155002}
+  - {fileID: 1084826379}
+  - {fileID: 2066057704}
+  - {fileID: 39836736}
+  - {fileID: 107457029}
+  - {fileID: 1001335022}
+  - {fileID: 139588139}
+  - {fileID: 1198408095}
 --- !u!1001 &227735575
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3945,6 +4084,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7f4cd354532f60c40bdc860ef7c5f8d8, type: 2}
   - {fileID: 11400000, guid: 7c995ccbbf5496e4797ef627daf40aba, type: 2}
   BaseBananaValue: 1
+  LegendBonus: 0.25
 --- !u!4 &318073273
 Transform:
   m_ObjectHideFlags: 0
@@ -13066,6 +13206,8 @@ RectTransform:
   - {fileID: 1006270855}
   - {fileID: 1765597331}
   - {fileID: 1735141326}
+  - {fileID: 1976579798}
+  - {fileID: 219766943}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -13157,6 +13299,27 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 0}
   m_SourcePrefab: {fileID: 100100000, guid: 1fd67c35f7c0bf640aa4994e939cc1ea, type: 3}
+--- !u!4 &1215651724 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 2264419031950934239, guid: 1fd67c35f7c0bf640aa4994e939cc1ea, type: 3}
+  m_PrefabInstance: {fileID: 1215651723}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1215651725 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 952972630638947981, guid: 1fd67c35f7c0bf640aa4994e939cc1ea, type: 3}
+  m_PrefabInstance: {fileID: 1215651723}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1215651726 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5324351725438470426, guid: 1fd67c35f7c0bf640aa4994e939cc1ea, type: 3}
+  m_PrefabInstance: {fileID: 1215651723}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 304847dd0d58fd041a819ae8c163b10e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BillionBananas.Gameplay::BillionBananas.Gameplay.CharacterIdle
 --- !u!1 &1231111038
 GameObject:
   m_ObjectHideFlags: 0
@@ -21421,6 +21584,57 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1972746130}
   m_Mesh: {fileID: 10206, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1976579797
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1976579798}
+  - component: {fileID: 1976579799}
+  m_Layer: 0
+  m_Name: Subtitles
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &1976579798
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1976579797}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1199625115}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1976579799
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1976579797}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0571dda8a939f474584f06f779667f0b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BillionBananas.UI::BillionBananas.UI.Subtitles
+  Story: {fileID: 59975273}
+  FadeIn: 0.15
+  FadeOut: 0.35
 --- !u!1001 &1982426428
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -23812,3 +24026,4 @@ SceneRoots:
   - {fileID: 2065054106}
   - {fileID: 1215651723}
   - {fileID: 1567005908}
+  - {fileID: 59975274}

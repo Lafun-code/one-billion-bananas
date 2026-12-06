@@ -20,6 +20,7 @@ namespace BillionBananas.Gameplay
         public float BreathRate = 1.4f;
 
         private Quaternion _headRest;
+        private float _talkUntil;
         private Vector3 _bodyRest;
         private float _phase;
 
@@ -29,6 +30,11 @@ namespace BillionBananas.Gameplay
             if (Body != null) _bodyRest = Body.localScale;
             _phase = Random.value * 10f;
         }
+
+        /// <summary>Nods and bobs the head for <paramref name="seconds"/> (speaking).</summary>
+        public void Talk(float seconds) => _talkUntil = Time.time + seconds;
+
+        public bool IsTalking => Time.time < _talkUntil;
 
         private void LateUpdate()
         {
@@ -52,7 +58,13 @@ namespace BillionBananas.Gameplay
                     goal = Quaternion.Euler(pitch, yaw, 0f) * _headRest;
                 }
             }
-            Head.localRotation = Quaternion.Slerp(Head.localRotation, goal, 1f - Mathf.Exp(-TurnSpeed * Time.deltaTime));
+            if (IsTalking)
+            {
+                // Pompous speech: chin up, small emphatic nods and a little head wobble.
+                float t = Time.time * 7f;
+                goal = goal * Quaternion.Euler(-8f + Mathf.Sin(t) * 6f, Mathf.Sin(t * 0.45f) * 6f, Mathf.Sin(t * 0.6f) * 4f);
+            }
+            Head.localRotation = Quaternion.Slerp(Head.localRotation, goal, 1f - Mathf.Exp(-TurnSpeed * 2f * Time.deltaTime));
         }
     }
 }

@@ -32,6 +32,14 @@ namespace BillionBananas.Core
             return eco.Money >= def.CostForLevel(GetLevel(def));
         }
 
+        /// <summary>Forgets every level (prestige).</summary>
+        public void Reset()
+        {
+            if (_levels.Count == 0) return;
+            _levels.Clear();
+            Changed?.Invoke();
+        }
+
         public bool TryBuy(UpgradeDefinition def, EconomyState eco)
         {
             if (!CanBuy(def, eco)) return false;
