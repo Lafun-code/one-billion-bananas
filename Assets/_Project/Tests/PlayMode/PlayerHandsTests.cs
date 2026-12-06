@@ -64,8 +64,8 @@ namespace BillionBananas.Tests
             _rig.Destroy();
             yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("Beach_Prototype");
             yield return null;
-            var hands = Object.FindFirstObjectByType<PlayerHands>();
-            var pile = Object.FindFirstObjectByType<BananaPile>();
+            var hands = Object.FindAnyObjectByType<PlayerHands>();
+            var pile = Object.FindAnyObjectByType<BananaPile>();
             var cc = hands.GetComponent<CharacterController>();
             Assert.AreEqual(1, hands.TakeFromPile(pile));
             var banana = hands.HoldAnchor.GetChild(0);

@@ -210,7 +210,10 @@ namespace BillionBananas.Gameplay
         {
             if (pile == null) return 0;
             _spawnBuffer.Clear();
-            int taken = pile.Take(CarryCapacity - _held.Count, _spawnBuffer);
+            int room = CarryCapacity - _held.Count;
+            int taken = LookHit.HasValue
+                ? pile.Take(room, _spawnBuffer, LookHit.Value.point)
+                : pile.Take(room, _spawnBuffer);
             foreach (var b in _spawnBuffer) Hold(b);
             _spawnBuffer.Clear();
             return taken;
