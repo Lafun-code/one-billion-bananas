@@ -3,15 +3,15 @@
 > Bağlantılar: [[Design/GDD]] · [[Design/Art Design]] · [[Tech/Optimizasyon]] · [[Tech/Online]]
 
 ## Konsept
-Ada krallığı **Bananapetria**'ya tutsak olarak getirilmiş bir **maymunsun**. Kibirli **Muz Kralı Petra**, sahildeki **1.000.000.000 muzluk dev yığının** tamamı **Kraliyet Çukuru**'na atılınca özgür kalacağını vaat ediyor; nedenini kimse bilmiyor ([[Hikaye/Oyun Hikayesi]]). Muzları çukura taşıyıp atıyorsun; çukur her muz için ödeme yapıyor ve bununla upgrade ağacından yeni aletler, otomasyon ve tesisler alıyorsun. Hedef: **1 milyar muzun hepsini çukura atmak**.
+Ada krallığı **Bananapetria**'ya köle olarak getirilmiş bir **maymunsun**. Kibirli **Muz Kralı Petra**, sahildeki **1.000.000.000 muzluk dev yığının** tamamı **Kraliyet Çukuru**'na atılınca özgür kalacağını vaat ediyor; nedenini kimse bilmiyor ([[Hikaye/Oyun Hikayesi]]). Muzları çukura taşıyıp atıyorsun; çukur her muz için ödeme yapıyor ve bununla upgrade ağacından yeni aletler, otomasyon ve tesisler alıyorsun. Hedef: **1 milyar muzun hepsini çukura atmak**.
 
-> **Terim notu (2026-12-06):** Aşağıdaki bölümler henüz eski "şirket" diliyle yazılı; mekanikler aynı. Karşılıklar: satış tezgâhı → Kraliyet Çukuru, para → Muz Fişi (öneri), Şirket Terminali → Kraliyet Ambarı, "satılan muz" → "çukura atılan". Tablo: [[Hikaye/Oyun Hikayesi#Ekonomi ve hikâye uyumu]].
+> **Terim notu (2026-12-06):** Aşağıdaki bölümler henüz eski "şirket" diliyle yazılı; mekanikler aynı. Karşılıklar: satış tezgâhı → Kraliyet Çukuru, para → **Muz Coin**, Şirket Terminali → Kraliyet Ambarı, "satılan muz" → "çukura atılan". Tablo: [[Hikaye/Oyun Hikayesi#Ekonomi ve hikâye uyumu]].
 
 - **Kamera:** 1. şahıs (FPS)
 - **Oyuncu:** 1–4 kişi coop (online sonra — bkz. [[Tech/Online]]); önce tek oyunculu
 - **Platform:** PC (Steam), klavye-fare; gamepad sonra
 - **Harita:** Tek sahil haritası; upgrade'lerle alan büyür, tesisler eklenir
-- **Maymunlar:** Oyuncu da bir maymun; diğer tutsak maymunlar ve muhafızlar atmosfer — dolaşır, tepki verir, mekanik yükü yok
+- **Maymunlar:** Oyuncu da bir maymun; diğer köle maymunlar ve muhafızlar atmosfer — dolaşır, tepki verir, mekanik yükü yok
 - **Uzun vade:** 1 milyar = final sahnesi → prestige ile yeniden başla
 
 ## Oyunun hissi (sütunlar)
@@ -133,8 +133,9 @@ Tek harita, başlangıçta küçük; **Tesis** upgrade'leri ile kademeli açıl�
 Coop'ta süre kısalır (ortak cüzdan, paralel taşıma), ama maliyetler oyuncu sayısıyla hafif ölçeklenebilir (öneri, açık soru).
 
 ## Final ve prestige
-- **Hikâye notu:** final sahnesi çukurun sırrını açar: çukur Petra'nın gizli boru hattına açılıyor, muzlar onun kargo gemileriyle dünyaya satılıyor (karar 2026-12-06). Geç kademelerin tesisleri (boru hattı / kargo gemisi) bu ipucunu oyun boyunca taşır. Prestige için "Kurtarıcı" önerisi: [[Hikaye/Oyun Hikayesi#Final ve prestige (öneri)]].
-- **Final:** son muz satıldığında yığının olduğu yer boş kum; maymun CEO helikopter/tekneyle gelir, kısa komik sahne, "Ayın Muzcusu" plaketi. İstatistik ekranı (toplam süre, en çok fırlatılan muz, altın muz sayısı...).
+- **Hikâye notu:** final sahnesi çukurun sırrını açar: çukur Petra'nın gizli boru hattına açılıyor, muzlar onun kargo gemileriyle dünyaya satılıyor (karar 2026-12-06). Geç kademelerin tesisleri (boru hattı / kargo gemisi) bu ipucunu oyun boyunca taşır.
+- **Final (karar 2026-12-06):** son muz çukura düşünce yığının yeri boş kum kalır; sır açığa çıkar, **Petra sözünü tutmaz ve oyuncuyu idam ettirir** (öneri: oyuncu da çukura atılır). Ardından istatistik ekranı (toplam süre, en çok fırlatılan muz, altın muz sayısı...). Eski "maymun CEO + Ayın Muzcusu plaketi" sonu iptal.
+- **Prestige notu:** aşağıdaki "Terfi" ölen oyuncuyla çelişiyor; öneri "Yeni Köle" + "Efsane" çarpanı: [[Hikaye/Oyun Hikayesi#Final ve prestige]].
 - **Prestige — "Terfi":** yeni bir sahil vardiyası başlar, yığın yeniden 1 milyar. Kazanılan **Şirket Hissesi** kalıcı çarpan verir (ör. +%25 akış veya değer, seçmeli). Bir sonraki tur daha hızlı biter (hedef: 2. tur ~%50 süre).
 - Prestige'de kozmetik ödüller: üniforma renkleri, şapkalar, el modeli skin'leri.
 

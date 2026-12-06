@@ -132,7 +132,7 @@ Genişleme prensibi: her alan upgrade'i ile **yeni zemin parçası + yeni tesis*
 
 ## 8. Maymun karakterleri
 Sadece atmosfer: gezinir, bir şeylere oturur, tepki verir/yorum yapar; mekanik rolü yok. (bkz. [[Design/Oynanis]])
-> Hikâye ([[Hikaye/Oyun Hikayesi]]): oyuncu da bir maymun. NPC'ler: tutsak işçi maymunlar, uyuklayan muhafızlar, Ustabaşı, ve Muz Kralı Petra (öneri: dev taçlı, pelerinli bir babun).
+> Hikâye ([[Hikaye/Oyun Hikayesi]]): oyuncu da bir maymun. NPC'ler: köle maymunlar, uyuklayan muhafızlar, Ustabaşı, ve Muz Kralı Petra (öneri: dev taçlı, pelerinli bir babun).
 - **Poligon:** ~600–1200 üçgen, tek materyal, düz renk (kahve/tan/koyu gri kürk + krem yüz).
 - **Oran:** büyük kafa, geniş gülümseme, büyük gözler (yazılımla "bakış" kontrolü); kuyruk belirgin.
 - **Varyantlar:** 3-4 renk/aksesuar kombinasyonu (şapka, kravat, gözlük, yönetici yaka kartı) — aynı mesh/rig.
@@ -144,7 +144,7 @@ Sadece atmosfer: gezinir, bir şeylere oturur, tepki verir/yorum yapar; mekanik 
 - **Muz Kralı Petra:** en büyük ve en süslü maymun; dev taç, pelerin. Oyuncu onu çoğunlukla uzaktan, balkonda ya da portrelerde görür.
 
 ## 9. Oyuncu görünümü (FPS view model)
-- **Eller:** **Maymun elleri** (oyuncu bir maymun, [[Hikaye/Oyun Hikayesi]]); kolda tutsak işçi kıyafeti: yama yapılmış iş yeleği + numaralı bez rozet. (Eski not: şirket üniforması, marka turuncusu `#E8622C`.)
+- **Eller:** **Maymun elleri** (oyuncu bir maymun, [[Hikaye/Oyun Hikayesi]]); kolda köle iş kıyafeti: yama yapılmış iş yeleği + numaralı bez rozet. (Eski not: şirket üniforması, marka turuncusu `#E8622C`.)
 - **Poligon:** ~1500–2500 üçgen kol+el; sadece FP kamerada çizilir (ayrı layer / render ayrımı).
 - **Animasyon:** Idle, kavra, taşı (iki el), fırlat, kova/el arabası tutma, kazma/toplama, yürüme sallanması. Hafif sway/bob.
 - **Co-op ayrımı:** Üniforma yelek/şapka/eldiven rengi oyuncuya göre değişir (bkz. §3). Dışarıdan görünen karakterin düşük poligon tam gövde modeli (~1500 üçgen) ve şapkası vardır; FP view model ile dışarıdan görünen model farklı mesh.
@@ -205,7 +205,7 @@ Kurallar: İngilizce, PascalCase, boşluksuz; varyantlar sonek (`_A`, `_B`, `_LO
 ## 14. Açık sorular
 - [x] ~~Şirket adı~~ → hikâye değişti: Bananapetria krallığı. Açık: krallık arması/logosu ve Petra'nın görünümü.
 - [ ] Oyuncu karakteri insan mı, maymun mu, nötr eller mi? (FP eller + co-op dış görünüm)
-- [ ] Final sahnesi nasıl görünür? (yığın bitti → maymunlar kutlama, şirket genişlemesi, gün batımı?) Prestige sonrası görsel sıfırlama/ödül (altın şapka? yeni palet?)
+- [ ] Final sahnesi nasıl görünür? Karar: Petra sözünü tutmaz, oyuncu idam edilir ([[Hikaye/Oyun Hikayesi]]); öneri: çukura atılma, boru hattından aşağı kayan kamera, kararan ekran. Prestige sonrası görsel sıfırlama/ödül (altın şapka? yeni palet?)
 - [ ] Gün/gece ya da hava durumu değişimi olacak mı? (başta hayır varsayıldı)
 - [ ] Muz renk varyantları: MaterialPropertyBlock mı, per-instance data / vertex color mu? ([[Tech/Optimizasyon]] ile karar)
 - [ ] Dev yığın: mesh swap mi, blend shape mi, shader tabanlı mı? Satıldıkça nasıl küçülür?

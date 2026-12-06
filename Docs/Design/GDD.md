@@ -1,7 +1,7 @@
 # GDD — 1 Billion Bananas
 
 ## Fikir (tek cümle)
-Ada krallığı Bananapetria'ya tutsak olarak getirilen bir maymunsun; kibirli Muz Kralı Petra, sahildeki 1 milyar muzun tamamını Kraliyet Çukuru'na atarsan özgür kalacağını vaat ediyor. Neden çukur, kimse bilmiyor. Detay: [[Hikaye/Oyun Hikayesi]].
+Ada krallığı Bananapetria'ya köle olarak getirilen bir maymunsun; kibirli Muz Kralı Petra, sahildeki 1 milyar muzun tamamını Kraliyet Çukuru'na atarsan özgür kalacağını vaat ediyor. Neden çukur, kimse bilmiyor — ve sonunda Petra sözünü tutmuyor. Detay: [[Hikaye/Oyun Hikayesi]].
 
 ## Dokümanlar
 - [[Hikaye/Oyun Hikayesi|Hikâye]] — Bananapetria, Muz Kralı Petra, çukurun sırrı
@@ -31,10 +31,10 @@ Ada krallığı Bananapetria'ya tutsak olarak getirilen bir maymunsun; kibirli M
 | Ölçek | Muz ≈46 cm (gerçek boyun ×2,2), yığın 15 m yarıçap / 10 m yükseklik |
 | Çevre asset'leri | Hazır itch.io paketleri ([[Assets/Tropikal Assetler]]); ağaç/bitki koddan üretilmez |
 | Büyük yığın | Mantıksal sayı + görsel yığın; fizikli muzlar sınırlı havuz |
-| Hikâye | Bananapetria ada krallığı, Muz Kralı Petra; oyuncu tutsak bir maymun, 1 milyar muz çukura → özgürlük (eski "maymun şirketi" fikrinin yerine). Mekanikler aynı, terimler [[Hikaye/Oyun Hikayesi]]'ndeki tabloya göre değişecek |
+| Hikâye | Bananapetria ada krallığı, Muz Kralı Petra; oyuncu köle bir maymun, 1 milyar muz çukura → özgürlük vaadi; finalde Petra sözünü tutmaz ve oyuncuyu idam ettirir (eski "maymun şirketi" fikrinin yerine). Para birimi: **Muz Coin**. Mekanikler aynı, terimler [[Hikaye/Oyun Hikayesi]]'ndeki tabloya göre değişecek |
 | Çukurun sırrı | Petra'nın gizli muz imparatorluğu: çukur bir boru hattına açılır, muzlar gizlice dünyaya satılır; geç kademeler (konveyör, top, gemi) ipuçlarını taşır |
 
 ## Açık sorular
-- [ ] Hikâye açık soruları (ton, para birimi adı, Petra'nın finaldeki sonu): [[Hikaye/Oyun Hikayesi]]
+- [ ] Hikâye açık soruları (idam sahnesi, prestige "Yeni Köle"): [[Hikaye/Oyun Hikayesi]]
 - [ ] Muz türleri genişletilsin mi (şimdilik normal / altın / ezik)
 - Diğerleri ilgili dokümanların sonunda.
