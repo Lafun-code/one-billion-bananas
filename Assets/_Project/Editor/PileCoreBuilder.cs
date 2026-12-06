@@ -17,6 +17,7 @@ namespace BillionBananas.EditorTools
         private const string MatPath = "Assets/_Project/Materials/BananaCore.mat";
         private const float CoreInset = 0.55f;   // metres below the shell surface
         private const float TileMetres = 2.4f;   // texture repeat on the full-size pile
+        private const float SurfaceInset = 0.08f; // collider just under the top of the banana shell
 
         [MenuItem("Billion Bananas/Build Pile Core")]
         public static void Build()
@@ -48,8 +49,25 @@ namespace BillionBananas.EditorTools
             dome.localScale = new Vector3(R * 2f, H * 2f, R * 2f); // mesh is a unit-diameter hemisphere
             var mf = dome.GetComponent<MeshFilter>();
             if (mf != null) { Undo.RecordObject(mf, "Build Pile Core"); mf.sharedMesh = mesh; }
+            // The walkable/raycast surface sits on top of the banana shell, not on the sunken core:
+            // otherwise the player stands inside the bananas and sees the core from within.
             var mc = dome.GetComponent<MeshCollider>();
-            if (mc != null) { Undo.RecordObject(mc, "Build Pile Core"); mc.sharedMesh = mesh; }
+            if (mc != null) Undo.DestroyObjectImmediate(mc);
+            var surface = dome.Find("SurfaceCollider");
+            if (surface == null)
+            {
+                surface = new GameObject("SurfaceCollider").transform;
+                Undo.RegisterCreatedObjectUndo(surface.gameObject, "Build Pile Core");
+                surface.SetParent(dome, false);
+                surface.gameObject.layer = dome.gameObject.layer;
+            }
+            float sr = visual.Radius - SurfaceInset, sh = visual.Height - SurfaceInset;
+            surface.localPosition = Vector3.zero;
+            surface.localRotation = Quaternion.identity;
+            surface.localScale = new Vector3(sr / R, sh / H, sr / R); // follows the stage scaling of the dome
+            var smc = surface.GetComponent<MeshCollider>();
+            if (smc == null) smc = Undo.AddComponent<MeshCollider>(surface.gameObject);
+            smc.sharedMesh = mesh;
             UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(dome.gameObject.scene);
             AssetDatabase.SaveAssets();
             Debug.Log("PileCoreBuilder: core dome R=" + R + " H=" + H + " with banana clutter texture.");
