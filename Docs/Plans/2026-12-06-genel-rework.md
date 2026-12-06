@@ -27,3 +27,4 @@ Her parça bitince buraya ve [[Devlog/2026-12-06]]'ya yazılır.
 - [x] 1. Kova — instanced muz yığını (kova ≤30, araba ≤80), BeachLowPoly kova modeli.
 - [x] 2. Kraliyet Çukuru + taht — çukur tezgâhın yerinde, Petra (altın taç) + 2 muhafız, başlar oyuncuya döner.
 - [x] 3. Upgrade ağacı + ekonomi — 18 düğüm / 4 dal, Muz Coin (`MC`), ağaç ekranı, denge simülasyon testi → [[Design/Ekonomi]].
+- [x] 4. Otomasyon — `AutomationDriver` (sabit adımlı deterministik tick, sadece authority) → `GameSession.RequestAutoMove`; konveyör (KD), maymun ekibi (KB, yürüyen işçiler), muz topu (B, yay), gizli boru hattı (D, gömülü; çukur yanında ağız). Görseller instanced akış (`BananaFlowVisual`). Sahneye kurulum: *Billion Bananas → Build Automation In Scene*.

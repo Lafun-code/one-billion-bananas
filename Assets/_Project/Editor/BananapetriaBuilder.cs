@@ -31,7 +31,7 @@ namespace BillionBananas.EditorTools
 
         // ---------------------------------------------------------------- materials
 
-        private static Material Mat(string name, Color color, float metallic = 0f, float smooth = 0.25f, bool unlit = false)
+        internal static Material Mat(string name, Color color, float metallic = 0f, float smooth = 0.25f, bool unlit = false)
         {
             string path = MatDir + "/" + name + ".mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -53,7 +53,7 @@ namespace BillionBananas.EditorTools
             return m;
         }
 
-        private static Color Hex(string hex)
+        internal static Color Hex(string hex)
         {
             ColorUtility.TryParseHtmlString(hex, out Color c);
             return c;
@@ -61,7 +61,7 @@ namespace BillionBananas.EditorTools
 
         // ---------------------------------------------------------------- primitive helper
 
-        private static GameObject Part(Transform parent, string name, PrimitiveType type, Vector3 pos, Vector3 scale,
+        internal static GameObject Part(Transform parent, string name, PrimitiveType type, Vector3 pos, Vector3 scale,
             Material mat, Vector3 euler = default)
         {
             var go = GameObject.CreatePrimitive(type);
@@ -75,7 +75,7 @@ namespace BillionBananas.EditorTools
             return go;
         }
 
-        private static Transform Node(Transform parent, string name, Vector3 pos, Vector3 euler = default)
+        internal static Transform Node(Transform parent, string name, Vector3 pos, Vector3 euler = default)
         {
             var t = new GameObject(name).transform;
             t.SetParent(parent, false);
@@ -86,18 +86,19 @@ namespace BillionBananas.EditorTools
 
         // ---------------------------------------------------------------- monkeys
 
-        private enum Role { King, Guard }
+        internal enum Role { King, Guard, Worker }
 
         /// <summary>Low-poly cartoon monkey, root at the feet (standing) or at the seat (sitting).</summary>
-        private static GameObject Monkey(string name, Role role, bool sitting)
+        internal static GameObject Monkey(string name, Role role, bool sitting)
         {
-            var fur = role == Role.King ? Mat("M_Fur_Petra", Hex("#6B4A33")) : Mat("M_Fur_Guard", Hex("#4A3A30"));
+            var fur = role == Role.King ? Mat("M_Fur_Petra", Hex("#6B4A33"))
+                : role == Role.Guard ? Mat("M_Fur_Guard", Hex("#4A3A30")) : Mat("M_Fur_Worker", Hex("#8A6242"));
             var face = Mat("M_Monkey_Face", Hex("#E6C49A"));
             var dark = Mat("M_Monkey_Eye", Hex("#141010"), 0f, 0.8f);
             var white = Mat("M_Monkey_EyeWhite", Hex("#F7F3EA"), 0f, 0.6f);
 
             var root = new GameObject(name);
-            float s = role == Role.King ? 1.25f : 1.05f;
+            float s = role == Role.King ? 1.25f : role == Role.Guard ? 1.05f : 0.9f;
             var rig = Node(root.transform, "Rig", Vector3.zero);
             rig.localScale = Vector3.one * s;
 
@@ -170,7 +171,12 @@ namespace BillionBananas.EditorTools
             }
 
             if (role == Role.King) DressKing(body, head);
-            else DressGuard(body, head);
+            else if (role == Role.Guard) DressGuard(body, head);
+            else
+            {
+                DressWorker(body, head);
+                return root; // workers are animated by MonkeyWorkerCrew: no idle look-at, no collider
+            }
 
             var idle = root.AddComponent<CharacterIdle>();
             idle.Head = head;
@@ -183,6 +189,17 @@ namespace BillionBananas.EditorTools
             col.height = (sitting ? 1.1f : 1.5f) * s;
             col.radius = 0.32f * s;
             return root;
+        }
+
+        private static void DressWorker(Transform body, Transform head)
+        {
+            var cloth = Mat("M_Worker_Cloth", Hex("#B9A27A"), 0f, 0.1f);
+            var band = Mat("M_Worker_Band", Hex("#C0392B"), 0f, 0.2f);
+            var iron = Mat("M_Guard_Steel", Hex("#9AA3AD"), 0.85f, 0.55f);
+            // Sack loincloth, sweat band, and the iron collar of a royal labourer.
+            Part(body, "Loincloth", PrimitiveType.Cylinder, new Vector3(0f, 0.08f, 0f), new Vector3(0.5f, 0.09f, 0.44f), cloth);
+            Part(head, "Headband", PrimitiveType.Cylinder, new Vector3(0f, 0.22f, 0f), new Vector3(0.47f, 0.025f, 0.45f), band);
+            Part(body, "Collar", PrimitiveType.Cylinder, new Vector3(0f, 0.66f, 0f), new Vector3(0.3f, 0.03f, 0.3f), iron);
         }
 
         private static void DressKing(Transform body, Transform head)
@@ -404,7 +421,7 @@ namespace BillionBananas.EditorTools
 
         // ---------------------------------------------------------------- shared
 
-        private static void Sign(Transform parent, string text, Vector3 pos, Vector3 size, float yaw)
+        internal static void Sign(Transform parent, string text, Vector3 pos, Vector3 size, float yaw)
         {
             var wood = Mat("M_Throne_Wood", Hex("#7A4E2A"), 0f, 0.3f);
             var cream = Hex("#FFF1D0");
@@ -431,7 +448,7 @@ namespace BillionBananas.EditorTools
             tmp.rectTransform.sizeDelta = new Vector2(size.x * 0.92f, size.y * 0.85f);
         }
 
-        private static void Save(GameObject root, string path)
+        internal static void Save(GameObject root, string path)
         {
             PrefabUtility.SaveAsPrefabAsset(root, path);
             Object.DestroyImmediate(root);

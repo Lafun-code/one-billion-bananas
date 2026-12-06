@@ -13,6 +13,8 @@ namespace BillionBananas.UI
         public GameSession Session;
         public PlayerHands Hands;
         public SellBox SellBox;
+        [Tooltip("Optional: shows the automation rate next to the pit counter.")]
+        public AutomationDriver Automation;
         public TMP_Text MoneyText;
         public TMP_Text PileText;
         public TMP_Text SoldText;
@@ -45,6 +47,7 @@ namespace BillionBananas.UI
                 Session.PileStageReached += OnStageReached;
             }
             if (SellBox != null) SellBox.Sold += OnSold;
+            if (Automation != null) Automation.RatesChanged += RefreshCounters;
             if (StageText != null) StageText.gameObject.SetActive(false);
             RefreshCounters();
         }
@@ -58,6 +61,7 @@ namespace BillionBananas.UI
                 Session.PileStageReached -= OnStageReached;
             }
             if (SellBox != null) SellBox.Sold -= OnSold;
+            if (Automation != null) Automation.RatesChanged -= RefreshCounters;
             WatchCarrier(null);
         }
 
@@ -86,7 +90,12 @@ namespace BillionBananas.UI
             if (PileText != null)
                 PileText.text = "Yığında kalan: " + NumberFormat.Grouped(eco.PileRemaining)
                                 + "   <size=70%>(aşama " + PileStages.Label(Session.PileStage) + ")</size>";
-            if (SoldText != null) SoldText.text = "Çukura atılan: " + NumberFormat.Grouped(eco.BananasSold);
+            if (SoldText != null)
+            {
+                double rate = Automation != null ? Automation.TotalRate : 0;
+                SoldText.text = "Çukura atılan: " + NumberFormat.Grouped(eco.BananasSold)
+                                + (rate > 0 ? "   <size=70%><color=#9BE08A>otomasyon +" + NumberFormat.Rate(rate) + "</color></size>" : "");
+            }
         }
 
         private void OnSold(long count, Vector3 position)

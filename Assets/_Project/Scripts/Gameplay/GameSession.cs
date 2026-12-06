@@ -71,6 +71,26 @@ namespace BillionBananas.Gameplay
 
         public bool RequestBuyUpgrade(UpgradeDefinition def) => Upgrades.TryBuy(def, Economy);
 
+        /// <summary>Automation: takes up to <paramref name="count"/> from the pile and drops them straight into the pit.
+        /// Count-based (no physics). Returns how many were moved.</summary>
+        public long RequestAutoMove(long count)
+        {
+            long taken = Economy.TakeFromPile(count);
+            if (taken > 0) Economy.Sell(taken, CurrentBananaValue);
+            return taken;
+        }
+
+        /// <summary>Bananas per second of one automation facility from the current upgrade levels.</summary>
+        public double AutomationRate(Facility facility) => Automation.Rate(facility, UpgradeValueOrZero);
+
+        public double TotalAutomationRate => Automation.TotalRate(UpgradeValueOrZero);
+
+        private double UpgradeValueOrZero(string id)
+        {
+            var def = FindUpgrade(id);
+            return def != null ? Upgrades.Value(def) : 0;
+        }
+
         /// <summary>
         /// Debug: sells bananas straight from the pile (no money) until the next visual stage.
         /// Bound to F6 by <see cref="DebugKeys"/> and the Inspector context menu.
