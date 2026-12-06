@@ -40,6 +40,8 @@ Sorun yalnızca kameranın birkaç metre yakınında. Uzakta boşluklar piksel a
   - Önceden collider çekirdekle birlikte 0,55 m içerideydi.
   - Bu yüzden oyuncu muzların *içinde* duruyor ve çekirdeği içeriden görüyordu.
 
+- **A uygulandı (2026-12-06):** derin katmanlar hücrelere bölündü, yalnızca kamera yakınındaki hücreler çiziliyor (seed ile anlık üretim yerine bir kerede üretilip saklanıyor). Kazılan noktada derin muz alınıp yerine yenisi konuyor. Şekil `PileShape` ile düzensiz. Ayrıntı: [[Devlog/2026-12-06]].
+
 ## Kaynaklar
 
 - Unity, Rendering at scale: https://unity.com/blog/rendering-at-scale-efficient-strategies-for-massive-object-counts

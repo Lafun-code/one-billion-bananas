@@ -15,7 +15,7 @@ namespace BillionBananas.EditorTools
         private const string TexPath = "Assets/_Project/Textures/T_BananaClutter.png";
         private const string MeshPath = "Assets/_Project/Meshes/SM_PileDome.asset";
         private const string MatPath = "Assets/_Project/Materials/BananaCore.mat";
-        private const float CoreInset = 0.55f;   // metres below the shell surface
+        private const float CoreInset = 0.95f;   // metres below the shell surface (under the deep layers)
         private const float TileMetres = 2.4f;   // texture repeat on the full-size pile
         private const float SurfaceInset = 0.08f; // collider just under the top of the banana shell
 
@@ -32,7 +32,7 @@ namespace BillionBananas.EditorTools
             float R = visual.Radius - CoreInset, H = visual.Height - CoreInset;
 
             var tex = BakeTexture();
-            var mesh = BuildDome(R / TileMetres);
+            var mesh = BuildDome(R / TileMetres, visual.Shape);
 
             var mat = AssetDatabase.LoadAssetAtPath<Material>(MatPath);
             if (mat != null)
@@ -46,7 +46,7 @@ namespace BillionBananas.EditorTools
 
             var dome = stager.Dome;
             Undo.RecordObject(dome, "Build Pile Core");
-            dome.localScale = new Vector3(R * 2f, H * 2f, R * 2f); // mesh is a unit-diameter hemisphere
+            dome.localScale = new Vector3(R * 2f, H * 2f, R * 2f); // mesh is a unit-diameter hemisphere (before the shape offset)
             var mf = dome.GetComponent<MeshFilter>();
             if (mf != null) { Undo.RecordObject(mf, "Build Pile Core"); mf.sharedMesh = mesh; }
             // The walkable/raycast surface sits on top of the banana shell, not on the sunken core:
@@ -73,10 +73,13 @@ namespace BillionBananas.EditorTools
             Debug.Log("PileCoreBuilder: core dome R=" + R + " H=" + H + " with banana clutter texture.");
         }
 
-        /// <summary>Upper half of a radius-0.5 sphere; uv = azimuthal-equidistant projection × tiles.</summary>
-        private static Mesh BuildDome(float tilesAtRim)
+        /// <summary>
+        /// Upper half of a radius-0.5 sphere pushed out radially by the heap <paramref name="shape"/> (same multiplier
+        /// as the instanced shell, so the core and collider follow its mounds); uv = azimuthal-equidistant projection × tiles.
+        /// </summary>
+        private static Mesh BuildDome(float tilesAtRim, PileShape shape)
         {
-            const int rings = 24, segs = 64;
+            const int rings = 40, segs = 112;
             var verts = new Vector3[(rings + 1) * (segs + 1)];
             var normals = new Vector3[verts.Length];
             var uvs = new Vector2[verts.Length];
@@ -89,7 +92,7 @@ namespace BillionBananas.EditorTools
                 {
                     float phi = Mathf.PI * 2f * s / segs;
                     var n = new Vector3(Mathf.Sin(theta) * Mathf.Cos(phi), Mathf.Cos(theta), Mathf.Sin(theta) * Mathf.Sin(phi));
-                    verts[v] = n * 0.5f;
+                    verts[v] = n * (0.5f * (1f + shape.Offset(n)));
                     normals[v] = n;
                     uvs[v] = new Vector2(Mathf.Cos(phi), Mathf.Sin(phi)) * (theta * uvScale) + new Vector2(0.5f, 0.5f);
                 }
@@ -112,6 +115,7 @@ namespace BillionBananas.EditorTools
             mesh.normals = normals;
             mesh.uv = uvs;
             mesh.triangles = tris;
+            mesh.RecalculateNormals();
             mesh.RecalculateBounds();
             mesh.RecalculateTangents();
             if (isNew)
