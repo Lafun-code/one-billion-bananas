@@ -103,6 +103,20 @@ namespace BillionBananas.Tests
         }
 
         [Test]
+        public void AddMoney_IncreasesMoneyAndFiresChanged()
+        {
+            var s = new EconomyState();
+            int count = 0;
+            s.Changed += () => count++;
+            s.AddMoney(1000);
+            Assert.AreEqual(1000.0, s.Money);
+            Assert.AreEqual(1, count);
+            s.AddMoney(-5);
+            Assert.AreEqual(1000.0, s.Money);
+            Assert.AreEqual(1, count);
+        }
+
+        [Test]
         public void IsComplete_OnlyWhenPileAndInFlightZero()
         {
             var s = new EconomyState(2);

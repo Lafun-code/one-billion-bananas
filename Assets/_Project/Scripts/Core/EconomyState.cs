@@ -61,6 +61,14 @@ namespace BillionBananas.Core
             Changed?.Invoke();
         }
 
+        /// <summary>Grants money without selling (debug / future rewards). Non-positive amounts are ignored.</summary>
+        public void AddMoney(double amount)
+        {
+            if (amount <= 0) return;
+            Money += amount;
+            Changed?.Invoke();
+        }
+
         public bool TrySpend(double cost)
         {
             if (cost < 0 || Money < cost) return false;

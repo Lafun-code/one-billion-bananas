@@ -31,6 +31,10 @@ namespace BillionBananas.Gameplay
 
         public bool RequestBuyUpgrade(UpgradeDefinition def) => Upgrades.TryBuy(def, Economy);
 
+        /// <summary>Prototype debug helper (Inspector context menu).</summary>
+        [ContextMenu("Debug_AddMoney1000")]
+        public void Debug_AddMoney1000() => Economy.AddMoney(1000);
+
         public UpgradeDefinition FindUpgrade(string id)
         {
             if (Catalog == null) return null;
