@@ -207,7 +207,7 @@ Kurallar: İngilizce, PascalCase, boşluksuz; varyantlar sonek (`_A`, `_B`, `_LO
 - [ ] Muz renk varyantları: MaterialPropertyBlock mı, per-instance data / vertex color mu? ([[Tech/Optimizasyon]] ile karar)
 - [ ] Dev yığın: mesh swap mi, blend shape mi, shader tabanlı mı? Satıldıkça nasıl küçülür?
 - [ ] Toon shader: Shader Graph mı, elle HLSL mi? Outline (kenar çizgisi) olacak mı?
-- [ ] Modelleri nasıl üreteceğiz? (elle Blender / AI üretimi / asset store paket) — telif ve tutarlılık
+- [x] Modelleri nasıl üreteceğiz? → Çevre için şimdilik ücretsiz itch.io paketleri ([[Assets/Tropikal Assetler]]); muz prosedürel kalıyor. Maymun ve karakterler hâlâ açık.
 - [ ] Font seçimi ve lisansı; Türkçe karakter desteği (ğ, ş, ı, İ)
 - [ ] Muz türleri sayısı (yeşil/sarı/olgun/altın dışında)? Muz tarağı (3'lü) gerekli mi?
 - [ ] Co-op'ta oyuncu renkleri: sabit mi seçilebilir mi?

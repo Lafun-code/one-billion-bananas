@@ -27,6 +27,8 @@ Maymunların yönettiği bir muz şirketi seni muz görevlisi olarak işe alır;
 | Harita | Tek sahil haritası, upgrade'lerle büyür |
 | Maymunlar | Sadece atmosfer |
 | Son | 1 milyar = final sahnesi + prestige ("Terfi") |
+| Ölçek | Muz ≈46 cm (gerçek boyun ×2,2), yığın 15 m yarıçap / 10 m yükseklik |
+| Çevre asset'leri | Hazır itch.io paketleri ([[Assets/Tropikal Assetler]]); ağaç/bitki koddan üretilmez |
 | Büyük yığın | Mantıksal sayı + görsel yığın; fizikli muzlar sınırlı havuz |
 
 ## Açık sorular

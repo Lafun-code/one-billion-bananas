@@ -35,6 +35,8 @@ namespace BillionBananas.Gameplay
         public float MinThrowForce = 2f, MaxThrowForce = 12f;
         public float ChargeTime = 1f;
         public LayerMask InteractMask = Physics.DefaultRaycastLayers;
+        [Tooltip("Multiplier for the held-banana stack layout; match the banana prefab scale.")]
+        public float HeldSpacing = 2.2f;
         [Tooltip("Held bucket position relative to HoldAnchor.")]
         public Vector3 BucketHoldOffset = new Vector3(0.3f, -0.62f, 0.45f);
         [Tooltip("Pushed wheelbarrow position relative to the player root (feet).")]
@@ -306,7 +308,7 @@ namespace BillionBananas.Gameplay
             for (int i = 0; i < _held.Count; i++)
             {
                 var t = _held[i].transform;
-                t.localPosition = new Vector3((i % 3 - 1) * 0.09f, (i / 3) * 0.07f, (i % 2) * 0.03f);
+                t.localPosition = new Vector3((i % 3 - 1) * 0.09f, (i / 3) * 0.07f, (i % 2) * 0.03f) * HeldSpacing;
                 t.localRotation = Quaternion.Euler(0f, 0f, (i % 3 - 1) * 12f);
             }
         }

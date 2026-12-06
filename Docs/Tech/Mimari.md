@@ -14,6 +14,9 @@ Assets/_Project/
   Data/Upgrades/       8 UpgradeDefinition (carry, price, run_speed, throw_power, bucket, bucket_capacity,
                        wheelbarrow, wheelbarrow_capacity)
   Prefabs/             Banana, Bucket, Wheelbarrow, Player
+  Art/ThirdParty/      TropicalNature, BeachLowPoly, BeachProps (itch.io, kendi Materials/ klasörleriyle)
+  Art/Models/          SM_Island_Ground (ada zemini mesh'i)
+  Prefabs/Env/         PF_Env_* çevre prefab'ları (model + collider)
   Materials/           Sand, Sea, BananaYellow, Wood, Terminal, PalmTrunk, PalmLeaf, Bucket, Wheelbarrow
   Scenes/Beach_Prototype.unity        (build index 0)
   Tests/EditMode/      Core testleri
