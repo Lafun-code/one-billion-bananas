@@ -15,12 +15,12 @@ namespace BillionBananas.Gameplay
         public const string PromptCharging = "Bırak: fırlat!";
         public const string PromptPileEmpty = "Yığın bitti!";
         public const string PromptBucketFill = "Sol tık: kovayı doldur";
-        public const string PromptBucketFull = "Kova dolu — tezgâha götür";
-        public const string PromptBucketEmpty = "Sol tık: kovayı tezgâha boşalt";
+        public const string PromptBucketFull = "Kova dolu — çukura götür";
+        public const string PromptBucketEmpty = "Sol tık: kovayı çukura boşalt";
         public const string PromptBucketHolding = "E / Sağ tık: kovayı bırak";
         public const string PromptWheelbarrowFill = "Sol tık basılı tut: arabayı doldur";
-        public const string PromptWheelbarrowFull = "Araba dolu — satış rampasına it";
-        public const string PromptWheelbarrowHolding = "Satış rampasına it  ·  E / Sağ tık: bırak";
+        public const string PromptWheelbarrowFull = "Araba dolu — çukur rampasına it";
+        public const string PromptWheelbarrowHolding = "Çukur rampasına it  ·  E / Sağ tık: bırak";
 
         public InputActionAsset Actions;
         public Camera Cam;
