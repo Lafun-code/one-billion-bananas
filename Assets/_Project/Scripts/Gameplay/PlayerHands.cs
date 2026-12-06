@@ -183,9 +183,14 @@ namespace BillionBananas.Gameplay
             var bucket = HeldBucket;
             if (bucket == null) return;
             HeldBucket = null;
-            bucket.SetHeld(false, null);
-            bucket.transform.SetPositionAndRotation(
-                transform.position + transform.forward * 0.9f + Vector3.up * 0.6f,
+            // Keep the drop point in front of any wall so the bucket is not pushed out of the map.
+            Vector3 origin = transform.position + Vector3.up * 0.6f;
+            float distance = 0.9f;
+            if (Physics.SphereCast(origin, 0.3f, transform.forward, out RaycastHit hit, distance, InteractMask,
+                    QueryTriggerInteraction.Ignore))
+                distance = Mathf.Max(0f, hit.distance - 0.05f);
+            bucket.SetHeld(false, null); // after the cast: re-enabled colliders must not hit themselves
+            bucket.transform.SetPositionAndRotation(origin + transform.forward * distance,
                 Quaternion.Euler(0f, transform.eulerAngles.y, 0f));
         }
 

@@ -18,9 +18,13 @@ namespace BillionBananas.Gameplay
         public UpgradeDefinition CapacityUpgrade;
         public Transform VisualBananas;
         [SerializeField] private int _capacity = 50;
+        [Tooltip("Below this height a dropped bucket is returned to where it first appeared (contents kept).")]
+        public float KillY = -10f;
 
         private Rigidbody _body;
         private Collider[] _colliders;
+        private Vector3 _homePosition;
+        private Quaternion _homeRotation;
 
         public long Count { get; private set; }
         public bool IsHeld { get; private set; }
@@ -42,6 +46,8 @@ namespace BillionBananas.Gameplay
         {
             _body = GetComponent<Rigidbody>();
             _colliders = GetComponentsInChildren<Collider>(true);
+            _homePosition = transform.position;
+            _homeRotation = transform.rotation;
             RefreshVisual();
         }
 
@@ -54,6 +60,24 @@ namespace BillionBananas.Gameplay
         private void OnDisable()
         {
             if (Session != null) Session.Upgrades.Changed -= SyncCapacity;
+        }
+
+        private void FixedUpdate()
+        {
+            if (!IsHeld && transform.position.y < KillY) ReturnHome();
+        }
+
+        /// <summary>Puts the bucket back at its spawn point; its contents are kept so no banana is lost.</summary>
+        public void ReturnHome()
+        {
+            transform.SetPositionAndRotation(_homePosition, _homeRotation);
+            if (_body != null)
+            {
+                _body.position = _homePosition;
+                _body.rotation = _homeRotation;
+                _body.linearVelocity = Vector3.zero;
+                _body.angularVelocity = Vector3.zero;
+            }
         }
 
         private void SyncCapacity()
