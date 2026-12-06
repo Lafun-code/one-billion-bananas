@@ -53,11 +53,11 @@ Tests/PlayMode/WheelbarrowTests.cs
 ```
 
 ## Görevler
-- [ ] 1. `CarrierLoad` + EditMode testleri (kapasite sınırı, kesirli doluş birikimi, oda yoksa 0, TakeAll, negatif girdiler). Commit.
-- [ ] 2. `ICarrier`, `Wheelbarrow`, `SellRamp` + PlayMode testleri: doldurma sınırı/korunum, yığın azken kalanı alır, düşünce eve döner + sayı korunur, rampaya girince satar, kapasite upgrade senkronu. Commit.
-- [ ] 3. `PlayerHands` / `FirstPersonController` / `Hud` entegrasyonu + PlayMode testi (tut → ebeveyn/kinematik/hız çarpanı, bırak → serbest). Commit.
-- [ ] 4. Upgrade asset'leri, materyal, prefab, sahne (araba + `UnlockOnUpgrade` + rampa + Catalog). Commit.
-- [ ] 5. Tüm testler (EditMode + PlayMode), play mode console temiz, ekran görüntüsü, frame time. Devlog + Mimari. Commit.
+- [x] 1. `CarrierLoad` + EditMode testleri (kapasite sınırı, kesirli doluş birikimi, oda yoksa 0, TakeAll, negatif girdiler). Commit.
+- [x] 2. `ICarrier`, `Wheelbarrow`, `SellRamp` + PlayMode testleri: doldurma sınırı/korunum, yığın azken kalanı alır, düşünce eve döner + sayı korunur, rampaya girince satar, kapasite upgrade senkronu. Commit.
+- [x] 3. `PlayerHands` / `FirstPersonController` / `Hud` entegrasyonu + PlayMode testi (tut → ebeveyn/kinematik/hız çarpanı, bırak → serbest). Commit.
+- [x] 4. Upgrade asset'leri, materyal, prefab, sahne (araba + `UnlockOnUpgrade` + rampa + Catalog). Commit.
+- [x] 5. Tüm testler (EditMode + PlayMode), play mode console temiz, ekran görüntüsü, frame time. Devlog + Mimari. Commit.
 
 ## Review Focus
 1. Korunum: doldurma, satış, düşme, kapasite değişimi sonrası `Yığın + Satılan + Yolda == 1e9`.
