@@ -46,13 +46,28 @@ namespace BillionBananas.EditorTools
             var pitTf = pitRoot.transform.Find("PF_RoyalPit");
             Vector3 pit = (pitTf != null ? pitTf : pitRoot.transform).position;
 
-            BuildConveyor(root.transform, driver, new Vector3(8.5f, 0f, -12.3f), pit);
-            BuildCrew(root.transform, driver, new Vector3(-9.5f, 0f, -11.5f), pit);
-            BuildCannon(root.transform, driver, new Vector3(-15.5f, 0f, -6f), pit);
-            BuildPipeline(root.transform, driver, new Vector3(13f, 0f, -7.5f), pit);
+            BuildConveyor(root.transform, driver, AtFoot(new Vector3(8.5f, 0f, -12.3f), 0.8f), pit);
+            BuildCrew(root.transform, driver, AtFoot(new Vector3(-9.5f, 0f, -11.5f), 0.3f), pit);
+            BuildCannon(root.transform, driver, AtFoot(new Vector3(-15.5f, 0f, -6f), 2.2f), pit);
+            BuildPipeline(root.transform, driver, AtFoot(new Vector3(13f, 0f, -7.5f), 0.8f), pit);
 
             EditorSceneManager.MarkSceneDirty(root.scene);
             Debug.Log("[AutomationBuilder] Automation facilities built.");
+        }
+
+        /// <summary>
+        /// Mountain pile (2026-12): slides a facility's pile-side point (given for the old r = 15 m heap) south along
+        /// its x until it stands <paramref name="clearance"/> m outside the mountain's foot.
+        /// </summary>
+        private static Vector3 AtFoot(Vector3 oldPoint, float clearance)
+        {
+            var visual = Object.FindAnyObjectByType<BananaPileVisual>();
+            if (visual == null || visual.Field == null) return oldPoint;
+            Vector3 p = oldPoint;
+            while (p.z > -400f && visual.BaseSurfaceHeight(p) > 0.25f) p.z -= 0.25f;
+            p.z -= clearance;
+            p.y = 0f;
+            return p;
         }
 
         private static void LoadBananaLook()

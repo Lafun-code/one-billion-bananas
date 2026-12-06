@@ -28,7 +28,7 @@ Ada krallığı Bananapetria'ya köle olarak getirilen bir maymunsun; kibirli Mu
 | Harita | Tek sahil haritası, upgrade'lerle büyür |
 | Maymunlar | Sadece atmosfer |
 | Son | 1 milyar = final sahnesi (Petra oyuncuyu idam ettirir) + prestige ("Yeni Köle") |
-| Ölçek | Muz ≈46 cm (gerçek boyun ×2,2), yığın 15 m yarıçap / 10 m yükseklik |
+| Ölçek | Muz ≈46 cm (gerçek boyun ×2,2); yığın bir **dağ**: R 60 m / zirve ≈40 m (etek 54–73 m, eğimin %94'ü ≤55° tırmanılabilir); ada düz kısım r 185 m, kıyı 215 m. Oyuncu dağın yanında karınca kadar, katman katman kazıp küçültür (2026-12-06, [[Plans/2026-12-06-dag-yigin]]) |
 | Çevre asset'leri | Hazır itch.io paketleri ([[Assets/Tropikal Assetler]]); ağaç/bitki koddan üretilmez |
 | Büyük yığın | Mantıksal sayı + görsel yığın; fizikli muzlar sınırlı havuz |
 | Hikâye | Bananapetria ada krallığı, Muz Kralı Petra; oyuncu köle bir maymun, 1 milyar muz çukura → özgürlük vaadi; finalde Petra sözünü tutmaz ve oyuncuyu idam ettirir (eski "maymun şirketi" fikrinin yerine). Para birimi: **Muz Coin**. Mekanikler aynı, terimler [[Hikaye/Oyun Hikayesi]]'ndeki tabloya göre değişecek |

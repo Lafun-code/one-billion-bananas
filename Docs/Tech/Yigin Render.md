@@ -49,3 +49,16 @@ Sorun yalnızca kameranın birkaç metre yakınında. Uzakta boşluklar piksel a
 - BatchRendererGroup: https://docs.unity3d.com/Manual/batch-renderer-group-how.html
 - Yoğun yığınlar için çok ölçekli render (Michel & Boubekeur): https://typeset.io/pdf/real-time-multiscale-rendering-of-dense-dynamic-stackings-3iodruh0q8.pdf
 - Impostor'lar: https://80.lv/articles/inside-game-development-using-impostors
+
+## Dağ ölçeği (2026-12-06, [[Plans/2026-12-06-dag-yigin]])
+
+Yığın R 60 / H 40 m'lik bir dağ oldu; her yere instanced muz (~500k+) çizmek yerine iki katman:
+
+- **Yükseklik alanı** `PileHeightField`: 0,5 m ızgara, taban yüksekliği `PileShape.MountainHeight` (koni benzeri profil `(1 - t^1,3)^1,3`, tohumlu zirve/çukur lobları, düzensiz etek, 2–14 m'lik topaklar), eksi kazı alanı. Dağ mesh'i, collider ve yakın muzlar hep bu alandan okunur.
+- **Uzak: dağ derisi.** 16 m'lik parçalar (33² vertex), `Graphics.RenderMesh` ile, gölge düşürür. Shader `BillionBananas/PileSkin`: dünya uzayında triplanar muz dokusu (`T_BananaSkin`, 2,6 m + 11 m makro ölçek), dokunun parlaklığından yüzey-gradyanı bump, vertex rengi (olgun/yeşil lekeler, çukurlar koyu – eğrilikten "cavity" gölgesi), ana ışık + gölge + SH + sis.
+- **Yakın: gerçek muzlar.** 2,5 m'lik xz hücreleri, tohumlu hash'ten üretilen dikey muz sütunları (12 sütun/m², 0,13 m aralık ≈ 92 muz/m³). Bir muz, *kazılmamış* yüzeyin altındaki sabit derinliğinde durur ve *güncel* yüzeyin altındaki bantta ise çizilir: kabuk bandı (0,35 m) 21 m'ye kadar (15 m'den sonra seyrelerek, 11 m ötesi ucuz 2 segmentlik mesh), tüm yığın (1,15 m) 8 m içinde. Odak kamerasının çevresinde deri bu yığının altına itilir ve koyulaşır → aralıklar gölge gibi okunur, düz doku görünmez.
+- **Kazı:** `TryRemoveNearest` en yakın muzu kalıcı olarak alır (hücre başına alınan id kümesi) ve hacmini (0,011 m³, σ 0,45 m Gauss) alandan düşer. Çukur deride (uzaktan görünür), collider'da (0,25 sn'de bir yeniden pişirme) ve muz bandında oluşur; bant aşağı kaydığı için çukur hep daha derin muzlarla kaplı. Hücreler ~5 alımda bir yeniden üretilir.
+- **Collider:** play mode'da `BananaPile` altında `PileCollider` (parça başına MeshCollider, yüzeyin 0,1 m altı). Eski `Dome`/`SurfaceCollider`/`PileCore` kaldırıldı.
+- Ölçüm (Editor 1920×1080): dağın üstünde ~57k yakın muzla ort. 7,96–8,53 ms; doğuşta 3,3 ms; yığınsız ~2,7 ms.
+- Sınırlar: aşama değişiminde alan yeniden üretilir (çukurlar sıfırlanır); kova/araba doldurma görseli kazmıyor (sadece elle alım); odak tek kamera (Camera.main), diğer kameralarda deri itilmez.
+

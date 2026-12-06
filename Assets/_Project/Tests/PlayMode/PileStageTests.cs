@@ -68,13 +68,13 @@ namespace BillionBananas.Tests
         }
 
         [UnityTest]
-        public IEnumerator Stager_ShrinksDomeAndInstances_AndSettlesAtStageSize()
+        public IEnumerator Stager_ShrinksMountainAndDome_AndSettlesAtStageSize()
         {
             var session = Make<GameSession>("Session");
             var visual = Make<BananaPileVisual>("Pile");
-            visual.Count = 2000;
             visual.Radius = 15f;
             visual.Height = 10f;
+            visual.GridStep = 1f;
             var dome = GameObject.CreatePrimitive(PrimitiveType.Sphere).transform;
             _owned.Add(dome.gameObject);
             dome.SetParent(visual.transform, false);
@@ -87,13 +87,14 @@ namespace BillionBananas.Tests
             stager.TweenDuration = 0.2f;
             stager.enabled = true;
             yield return null;
-            Assert.AreEqual(2000, visual.InstanceCount);
+            float peak = visual.PeakHeight;
+            Assert.Greater(peak, 8f);
 
             for (int i = 0; i < 3; i++) session.RequestDebugNextPileStage(); // → 50%
             Assert.AreEqual(3, stager.ShownStage);
             Assert.IsTrue(stager.IsTweening);
             float s = PileStages.LinearScale(3);
-            Assert.AreEqual(Mathf.RoundToInt(2000 * s * s), visual.InstanceCount);
+            Assert.AreEqual(peak * s, visual.PeakHeight, peak * s * 0.12f, "the mountain shrinks with the stage");
 
             yield return new WaitForSeconds(0.35f);
             Assert.IsFalse(stager.IsTweening);
@@ -103,7 +104,9 @@ namespace BillionBananas.Tests
 
             while (session.PileStage < PileStages.LastBanana) session.RequestDebugNextPileStage();
             Assert.AreEqual(1, visual.InstanceCount, "last banana: a single instance");
-            Assert.IsTrue(dome.gameObject.activeSelf);
+            Assert.IsNull(visual.Field, "last banana: no mountain");
+            Assert.IsNull(visual.ColliderRoot, "last banana lies on the sand: no collider");
+            Assert.IsFalse(dome.gameObject.activeSelf, "last banana lies on the sand: no mound / collider");
 
             session.RequestDebugNextPileStage();
             Assert.AreEqual(0, visual.InstanceCount);

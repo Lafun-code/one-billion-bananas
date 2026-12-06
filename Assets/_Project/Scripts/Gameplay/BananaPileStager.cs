@@ -7,15 +7,20 @@ namespace BillionBananas.Gameplay
     /// Optimizasyon L1: sizes the visual pile (instanced shell + core Dome mesh/collider) by the current
     /// <see cref="GameSession.PileStage"/>. A stage change rebuilds the shell at the new size once and
     /// tweens a visual-only scale from the old size (ease-out-back, height lags a little → squash and settle).
+    /// The visual builds its own skin mesh and walkable collider from its height field; the optional Dome (old
+    /// collider dome) is only scaled/hidden along.
+    /// The last banana lies alone on the sand where the heap was.
     /// </summary>
     public sealed class BananaPileStager : MonoBehaviour
     {
         public GameSession Session;
         public BananaPileVisual Visual;
-        [Tooltip("Core hemisphere mesh + collider; its scene scale is the 100% size.")]
+        [Tooltip("Optional legacy dome (collider); its scene scale is the 100% size. The mountain visual builds its own collider.")]
         public Transform Dome;
-        [Tooltip("Dome size factor for the last-banana stage (a small mound the banana lies on).")]
+        [Tooltip("Pile size factor reported for the last-banana stage (confetti / dust ring size).")]
         public float MoundScale = 0.05f;
+        [Tooltip("Height of the lone last banana above the pile base (it lies on the sand).")]
+        public float LastBananaHeight = 0.06f;
         public float TweenDuration = 1.1f;
         [Tooltip("Extra delay of the vertical part of the tween (0..1 of the duration).")]
         [Range(0f, 0.5f)] public float VerticalLag = 0.18f;
@@ -33,9 +38,10 @@ namespace BillionBananas.Gameplay
         {
             get
             {
+                if (_stage == PileStages.LastBanana) return transform.position + Vector3.up * LastBananaHeight;
                 float h = Dome != null ? _domeBase.y * 0.5f * StageScale(_stage) : 0f;
                 if (Visual != null && _stage < PileStages.LastBanana)
-                    h = Mathf.Max(h, Visual.Height * StageScale(_stage));
+                    h = Mathf.Max(h, Visual.PeakHeight > 0f ? Visual.PeakHeight : Visual.Height * StageScale(_stage));
                 return transform.position + Vector3.up * h;
             }
         }
@@ -46,7 +52,12 @@ namespace BillionBananas.Gameplay
 
         public bool IsTweening => _tweenT < 1f;
 
-        private void Awake() => CacheDome();
+        private void Awake()
+        {
+            CacheDome();
+            if (Dome != null)
+                foreach (var r in Dome.GetComponents<Renderer>()) r.enabled = false; // collision only
+        }
 
         private void CacheDome()
         {
@@ -89,10 +100,10 @@ namespace BillionBananas.Gameplay
 
             if (Visual != null)
             {
-                if (stage == PileStages.LastBanana) Visual.SetSingleBanana(_domeBase.y * 0.5f * MoundScale + 0.05f);
+                if (stage == PileStages.LastBanana) Visual.SetSingleBanana(LastBananaHeight);
                 else Visual.SetShapeScale(newScale);
             }
-            if (Dome != null) Dome.gameObject.SetActive(stage < PileStages.Empty);
+            if (Dome != null) Dome.gameObject.SetActive(stage < PileStages.LastBanana);
 
             _fromRatio = newScale > 1e-4f ? Mathf.Clamp(oldScale / newScale, 0.05f, 30f) : 1f;
             _tweenT = animate && !Mathf.Approximately(_fromRatio, 1f) ? 0f : 1f;
@@ -122,7 +133,7 @@ namespace BillionBananas.Gameplay
 
             // The single last banana is not scaled with the mound.
             if (Visual != null) Visual.DrawScale = _stage == PileStages.LastBanana ? Vector3.one : new Vector3(h, v, 1f);
-            if (Dome != null && _stage < PileStages.Empty)
+            if (Dome != null && _stage < PileStages.LastBanana)
             {
                 float s = StageScale(_stage);
                 Dome.localScale = new Vector3(_domeBase.x * s * h, _domeBase.y * s * v, _domeBase.z * s * h);

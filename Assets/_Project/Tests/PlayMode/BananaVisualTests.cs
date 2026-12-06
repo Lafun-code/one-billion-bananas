@@ -48,52 +48,99 @@ namespace BillionBananas.Tests
             Assert.That(Triangles(lod1), Is.InRange(40, 80), "Art Design LOD1 budget");
         }
 
-        private BananaPileVisual MakeVisual(int count)
+        private BananaPileVisual MakeVisual()
         {
             var go = _rig.Own(new GameObject("PileVisual"));
             go.transform.position = new Vector3(0f, 0f, 50f);
             var v = go.AddComponent<BananaPileVisual>();
-            v.Count = count;
             v.Radius = 3f;
             v.Height = 1.5f;
+            v.GridStep = 0.25f;
             v.Rebuild();
             return v;
         }
 
+        private static Vector3 Top(BananaPileVisual v) => v.transform.position + Vector3.up * v.PeakHeight;
+
         [Test]
-        public void PileVisual_BuildsRequestedInstanceCount()
+        public void PileVisual_BuildsMountainFieldSkinAndCollider()
         {
-            var v = MakeVisual(500);
-            Assert.AreEqual(500, v.InstanceCount);
+            var v = MakeVisual();
+            Assert.IsNotNull(v.Field);
+            Assert.That(v.PeakHeight, Is.InRange(0.9f, 2.4f), "peak ≈ Height (summits from the lobes)");
+            Assert.That(v.FootRadius, Is.InRange(2f, 4.6f), "foot ≈ Radius");
+            Assert.Greater(v.SkinChunkCount, 0);
+            Assert.IsNotNull(v.ColliderRoot, "play mode builds the walkable collider");
+            Assert.IsTrue(Physics.Raycast(v.transform.position + Vector3.up * 10f, Vector3.down, out var hit, 20f));
+            Assert.AreEqual(v.SurfaceHeight(hit.point) - v.ColliderInset, hit.point.y, 0.08f, "collider follows the surface");
         }
 
         [Test]
         public void PileVisual_TryRemoveNearest_RemovesClosestInstance()
         {
-            var v = MakeVisual(500);
-            var probe = v.transform.position + new Vector3(0f, 1.5f, 0f); // top of the dome
+            var v = MakeVisual();
+            var probe = Top(v);
+            Assert.IsTrue(v.TryFindNearest(probe, out Pose expected));
             Assert.IsTrue(v.TryRemoveNearest(probe, out Pose pose));
-            Assert.AreEqual(499, v.InstanceCount);
-            float removedDist = Vector3.Distance(pose.position, probe);
-            Assert.IsFalse(v.TryFindNearest(probe, out Pose next) && Vector3.Distance(next.position, probe) < removedDist - 1e-4f,
-                "the removed instance must have been the nearest one");
+            Assert.Less(Vector3.Distance(pose.position, expected.position), 1e-4f, "the removed banana was the nearest one");
+            Assert.IsTrue(v.TryFindNearest(probe, out Pose next));
+            Assert.Greater(Vector3.Distance(next.position, pose.position), 1e-3f, "a taken banana is gone");
+        }
+
+        [Test]
+        public void PileVisual_Digging_RemovesForGood_AndLeavesACrater()
+        {
+            var v = MakeVisual();
+            var probe = Top(v);
+            float before = v.SurfaceHeight(probe);
+            v.TryFindNearest(probe, out Pose first);
+            var taken = new List<Vector3>();
+            for (int i = 0; i < 120; i++)
+            {
+                Assert.IsTrue(v.TryRemoveNearest(probe, out Pose p));
+                foreach (var q in taken) Assert.Greater(Vector3.Distance(q, p.position), 1e-4f, "taken bananas are not refilled");
+                taken.Add(p.position);
+            }
+            Assert.Less(v.SurfaceHeight(probe), before - 0.3f, "the dug spot is a crater in the height field (skin + collider)");
+            Assert.AreEqual(120 * v.BananaVolume, v.Field.DugVolume, 120 * v.BananaVolume * 0.05f, "volume per banana");
+            Assert.IsTrue(v.TryFindNearest(probe, out Pose deeper), "the crater is lined with deeper bananas");
+            Assert.Less(deeper.position.y, first.position.y - 0.2f);
         }
 
         [Test]
         public void PileTake_RemovesVisualInstanceAndSpawnsThere()
         {
-            var v = MakeVisual(500);
+            var v = MakeVisual();
             var pileGo = _rig.Own(new GameObject("Pile"));
             var pile = pileGo.AddComponent<BananaPile>();
             pile.Session = _rig.Session;
             pile.Pool = _rig.Pool;
             pile.Instances = v;
-            var near = v.transform.position + new Vector3(0f, 1.5f, -0.5f);
+            var near = Top(v) + new Vector3(0f, 0f, -0.5f);
             Assert.IsTrue(v.TryFindNearest(near, out Pose expected));
             var spawned = new List<Banana>();
             Assert.AreEqual(1, pile.Take(1, spawned, near));
-            Assert.AreEqual(499, v.InstanceCount);
             Assert.Less(Vector3.Distance(spawned[0].transform.position, expected.position), 0.001f);
+            Assert.IsTrue(v.TryFindNearest(near, out Pose next));
+            Assert.Greater(Vector3.Distance(next.position, expected.position), 1e-3f);
+        }
+
+        [Test]
+        public void MountainShape_IsClimbableAndRightSized()
+        {
+            var field = new PileHeightField(new PileShape(4242, 0.28f), 60f, 40f, 1f);
+            Assert.That(field.Peak, Is.InRange(34f, 56f), "≈ 40 m mountain");
+            Assert.That(field.FootRadius, Is.InRange(50f, 95f), "≈ 60 m footprint");
+            int land = 0, steep = 0;
+            for (int j = 1; j < field.Size - 1; j++)
+                for (int i = 1; i < field.Size - 1; i++)
+                {
+                    if (field.VertexHeight(i, j) <= 0.2f) continue;
+                    land++;
+                    if (Vector3.Angle(field.VertexNormal(i, j), Vector3.up) > 55f) steep++;
+                }
+            Assert.Greater(land, 1000);
+            Assert.Less(steep, land * 0.03f, "almost all of the mountain is walkable at the player's slope limit");
         }
     }
 }

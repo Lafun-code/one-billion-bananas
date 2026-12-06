@@ -66,6 +66,65 @@ namespace BillionBananas.Gameplay
             return Mathf.Max(-0.4f, n);
         }
 
+        /// <summary>Sum of the mound/dent lobes only (no footprint wobble, no shoulder shaving).</summary>
+        public float Lobes(Vector3 d)
+        {
+            float n = 0f;
+            for (int i = 0; i < _centres.Length; i++)
+                n += _amps[i] * Mathf.Exp((Vector3.Dot(d, _centres[i]) - 1f) * _sharp[i]);
+            return n;
+        }
+
+        /// <summary>Exponents of the mountain profile (1 - t^A)^B: rounded summit, steepest mid-flank, concave foot.</summary>
+        public const float ProfileA = 1.3f, ProfileB = 1.3f;
+        /// <summary>Strength of the small ridges/gullies on the flanks (fraction of the height).</summary>
+        public const float RidgeAmount = 0.06f;
+
+        /// <summary>Largest footprint radius relative to R (bounds for the height field).</summary>
+        public float MaxFootprint => 1f + Mathf.Abs(_wobble) * 1.05f + MaxLobe * 0.5f + 0.02f;
+
+        private float MaxLobe
+        {
+            get
+            {
+                float m = 0f;
+                foreach (var a in _amps) m += Mathf.Max(0f, a);
+                return m;
+            }
+        }
+
+        /// <summary>Footprint radius (relative to R) toward the horizontal unit direction <paramref name="rim"/>.</summary>
+        public float Footprint(Vector3 rim)
+        {
+            float az = Mathf.Atan2(rim.z, rim.x);
+            float n = _wobble * (0.6f * Mathf.Sin(2f * az + _phase1) + 0.4f * Mathf.Sin(5f * az + _phase2));
+            n += 0.5f * Lobes(new Vector3(rim.x, 0.05f, rim.z).normalized);
+            return Mathf.Max(0.6f, 1f + n);
+        }
+
+        /// <summary>
+        /// Mountain-scale heap as a height field (2026-12 "dağ" rework): height / H at pile-local (x, z) / R.
+        /// A cone-like profile (no overhangs, climbable flanks) with the seeded lobes as summits and dents, an uneven
+        /// footprint and small ridges. 0 outside the footprint; smooth (→ 0 with zero slope) at the foot.
+        /// </summary>
+        public float MountainHeight(float ux, float uz)
+        {
+            float rho = Mathf.Sqrt(ux * ux + uz * uz);
+            Vector3 rim = rho > 1e-5f ? new Vector3(ux / rho, 0f, uz / rho) : Vector3.right;
+            float t = rho / Footprint(rim);
+            if (t >= 1f) return 0f;
+            float profile = Mathf.Pow(1f - Mathf.Pow(t, ProfileA), ProfileB);
+            var d = new Vector3(ux, profile, uz).normalized;
+            float lobes = Mathf.Max(-0.4f, Lobes(d));
+            float ridge = Mathf.PerlinNoise(ux * 4.3f + _phase1 * 3f, uz * 4.3f + _phase2 * 3f) - 0.5f;
+            ridge += 0.5f * (Mathf.PerlinNoise(ux * 11f + 17.1f, uz * 11f + 5.3f) - 0.5f);
+            // Clumps (slumped heaps of a few metres) so the flanks are lumpy, not a smooth dune.
+            float clump = 0.25f * (Mathf.PerlinNoise(ux * 26f + 3.7f, uz * 26f + 41.2f) - 0.5f)
+                        + 0.12f * (Mathf.PerlinNoise(ux * 55f + 71.3f, uz * 55f + 9.9f) - 0.5f);
+            float fade = Mathf.Sqrt(profile) * (1f - t);
+            return Mathf.Max(0f, profile * (1f + lobes) + RidgeAmount * (ridge + clump) * fade);
+        }
+
         /// <summary>Surface point for direction d of a heap with radius R and height H (pile-local space).</summary>
         public Vector3 Point(Vector3 d, float R, float H)
         {

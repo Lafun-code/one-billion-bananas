@@ -6,152 +6,93 @@ using UnityEngine;
 namespace BillionBananas.EditorTools
 {
     /// <summary>
-    /// Makes the pile core read as "more bananas in shadow" instead of a smooth yellow dome:
-    /// bakes a tileable banana-clutter texture, builds a hemi-ellipsoid dome mesh with azimuthal-equidistant UVs
-    /// (no pole pinch on top, little stretch on the sides) and sinks the dome a little below the instanced shell.
+    /// Mountain pile setup (2026-12 "dağ" rework): bakes the bright banana-clutter texture for the far skin, creates the
+    /// <c>BillionBananas/PileSkin</c> material, sets the mountain size on the <see cref="BananaPileVisual"/>, points its
+    /// generated collider at the BananaPile (raycast target) and removes the old Dome collider + PileCore child.
     /// </summary>
     public static class PileCoreBuilder
     {
-        private const string TexPath = "Assets/_Project/Textures/T_BananaClutter.png";
-        private const string MeshPath = "Assets/_Project/Meshes/SM_PileDome.asset";
-        private const string MatPath = "Assets/_Project/Materials/BananaCore.mat";
-        private const float CoreInset = 0.95f;   // metres below the shell surface (under the deep layers)
-        private const float TileMetres = 2.4f;   // texture repeat on the full-size pile
-        private const float SurfaceInset = 0.08f; // collider just under the top of the banana shell
+        private const string TexPath = "Assets/_Project/Textures/T_BananaSkin.png";
+        private const string MatPath = "Assets/_Project/Materials/M_PileSkin.mat";
 
-        [MenuItem("Billion Bananas/Build Pile Core")]
+        public const float MountainRadius = 60f;
+        public const float MountainHeight = 40f;
+
+        [MenuItem("Billion Bananas/Mountain/1 Build Pile Skin")]
         public static void Build()
         {
             var stager = Object.FindAnyObjectByType<BananaPileStager>();
-            if (stager == null || stager.Dome == null || stager.Visual == null)
+            var visual = stager != null ? stager.Visual : Object.FindAnyObjectByType<BananaPileVisual>();
+            if (visual == null)
             {
-                Debug.LogError("PileCoreBuilder: no BananaPileStager with Dome + Visual in the scene.");
+                Debug.LogError("PileCoreBuilder: no BananaPileVisual in the scene.");
                 return;
             }
-            var visual = stager.Visual;
-            float R = visual.Radius - CoreInset, H = visual.Height - CoreInset;
 
             var tex = BakeTexture();
-            var mesh = BuildDome(R / TileMetres, visual.Shape);
-
+            var shader = Shader.Find("BillionBananas/PileSkin");
             var mat = AssetDatabase.LoadAssetAtPath<Material>(MatPath);
-            if (mat != null)
+            if (mat == null)
             {
-                mat.SetTexture("_BaseMap", tex);
-                mat.SetColor("_BaseColor", Color.white);
-                mat.SetFloat("_Smoothness", 0.15f);
-                mat.SetTextureScale("_BaseMap", Vector2.one);
-                EditorUtility.SetDirty(mat);
+                mat = new Material(shader) { name = "M_PileSkin" };
+                AssetDatabase.CreateAsset(mat, MatPath);
             }
+            mat.shader = shader;
+            mat.SetTexture("_BaseMap", tex);
+            mat.SetColor("_BaseColor", new Color(1.05f, 1f, 0.92f));
+            EditorUtility.SetDirty(mat);
 
-            var dome = stager.Dome;
-            Undo.RecordObject(dome, "Build Pile Core");
-            dome.localScale = new Vector3(R * 2f, H * 2f, R * 2f); // mesh is a unit-diameter hemisphere (before the shape offset)
-            var mf = dome.GetComponent<MeshFilter>();
-            if (mf != null) { Undo.RecordObject(mf, "Build Pile Core"); mf.sharedMesh = mesh; }
-            // The walkable/raycast surface sits on top of the banana shell, not on the sunken core:
-            // otherwise the player stands inside the bananas and sees the core from within.
-            var mc = dome.GetComponent<MeshCollider>();
-            if (mc != null) Undo.DestroyObjectImmediate(mc);
-            var surface = dome.Find("SurfaceCollider");
-            if (surface == null)
+            Undo.RecordObject(visual, "Build Pile Skin");
+            visual.SkinMaterial = mat;
+            visual.Radius = MountainRadius;
+            visual.Height = MountainHeight;
+            var pile = visual.GetComponentInParent<BananaPile>();
+            if (pile == null) pile = Object.FindAnyObjectByType<BananaPile>();
+            visual.ColliderParent = pile != null ? pile.transform : visual.transform;
+
+            var core = visual.transform.Find("PileCore");
+            if (core != null) Undo.DestroyObjectImmediate(core.gameObject);
+            if (stager != null && stager.Dome != null)
             {
-                surface = new GameObject("SurfaceCollider").transform;
-                Undo.RegisterCreatedObjectUndo(surface.gameObject, "Build Pile Core");
-                surface.SetParent(dome, false);
-                surface.gameObject.layer = dome.gameObject.layer;
+                Undo.RecordObject(stager, "Build Pile Skin");
+                var dome = stager.Dome.gameObject;
+                stager.Dome = null;
+                Undo.DestroyObjectImmediate(dome);
+                EditorUtility.SetDirty(stager);
             }
-            float sr = visual.Radius - SurfaceInset, sh = visual.Height - SurfaceInset;
-            surface.localPosition = Vector3.zero;
-            surface.localRotation = Quaternion.identity;
-            surface.localScale = new Vector3(sr / R, sh / H, sr / R); // follows the stage scaling of the dome
-            var smc = surface.GetComponent<MeshCollider>();
-            if (smc == null) smc = Undo.AddComponent<MeshCollider>(surface.gameObject);
-            smc.sharedMesh = mesh;
-            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(dome.gameObject.scene);
+            EditorUtility.SetDirty(visual);
+            visual.Rebuild();
+            UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(visual.gameObject.scene);
             AssetDatabase.SaveAssets();
-            Debug.Log("PileCoreBuilder: core dome R=" + R + " H=" + H + " with banana clutter texture.");
+            Debug.Log($"PileCoreBuilder: mountain R={visual.Radius} H={visual.Height}, peak {visual.PeakHeight:F1} m, " +
+                      $"foot {visual.FootRadius:F1} m, {visual.SkinChunkCount} skin chunks.");
         }
 
-        /// <summary>
-        /// Upper half of a radius-0.5 sphere pushed out radially by the heap <paramref name="shape"/> (same multiplier
-        /// as the instanced shell, so the core and collider follow its mounds); uv = azimuthal-equidistant projection × tiles.
-        /// </summary>
-        private static Mesh BuildDome(float tilesAtRim, PileShape shape)
-        {
-            const int rings = 40, segs = 112;
-            var verts = new Vector3[(rings + 1) * (segs + 1)];
-            var normals = new Vector3[verts.Length];
-            var uvs = new Vector2[verts.Length];
-            float uvScale = tilesAtRim / (Mathf.PI * 0.5f);
-            int v = 0;
-            for (int r = 0; r <= rings; r++)
-            {
-                float theta = (Mathf.PI * 0.5f) * r / rings; // 0 = top
-                for (int s = 0; s <= segs; s++, v++)
-                {
-                    float phi = Mathf.PI * 2f * s / segs;
-                    var n = new Vector3(Mathf.Sin(theta) * Mathf.Cos(phi), Mathf.Cos(theta), Mathf.Sin(theta) * Mathf.Sin(phi));
-                    verts[v] = n * (0.5f * (1f + shape.Offset(n)));
-                    normals[v] = n;
-                    uvs[v] = new Vector2(Mathf.Cos(phi), Mathf.Sin(phi)) * (theta * uvScale) + new Vector2(0.5f, 0.5f);
-                }
-            }
-            var tris = new int[rings * segs * 6];
-            int t = 0;
-            for (int r = 0; r < rings; r++)
-                for (int s = 0; s < segs; s++)
-                {
-                    int a = r * (segs + 1) + s, b = a + segs + 1;
-                    tris[t++] = a; tris[t++] = a + 1; tris[t++] = b;
-                    tris[t++] = a + 1; tris[t++] = b + 1; tris[t++] = b;
-                }
-
-            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(MeshPath);
-            bool isNew = mesh == null;
-            if (isNew) mesh = new Mesh { name = "SM_PileDome" };
-            mesh.Clear();
-            mesh.vertices = verts;
-            mesh.normals = normals;
-            mesh.uv = uvs;
-            mesh.triangles = tris;
-            mesh.RecalculateNormals();
-            mesh.RecalculateBounds();
-            mesh.RecalculateTangents();
-            if (isNew)
-            {
-                Directory.CreateDirectory(Path.GetDirectoryName(MeshPath));
-                AssetDatabase.CreateAsset(mesh, MeshPath);
-            }
-            else EditorUtility.SetDirty(mesh);
-            return mesh;
-        }
-
-        /// <summary>Tileable 512² picture of densely packed, shadowed bananas (darker toward the gaps).</summary>
+        /// <summary>Tileable 1024² picture of densely packed, sunlit bananas (dark gaps) for the far skin.</summary>
         private static Texture2D BakeTexture()
         {
-            const int size = 512;
+            const int size = 1024;
             var px = new Color[size * size];
-            var gap = new Color(0.16f, 0.12f, 0.04f);
+            var gap = new Color(0.22f, 0.16f, 0.05f);
             for (int i = 0; i < px.Length; i++) px[i] = gap;
 
-            var rng = new System.Random(7);
+            var rng = new System.Random(11);
             var tints = new[]
             {
-                new Color(0.80f, 0.64f, 0.16f), new Color(0.72f, 0.66f, 0.20f), new Color(0.84f, 0.58f, 0.12f),
-                new Color(0.62f, 0.50f, 0.12f),
+                new Color(0.98f, 0.82f, 0.22f), new Color(0.92f, 0.86f, 0.28f), new Color(1f, 0.74f, 0.16f),
+                new Color(0.80f, 0.76f, 0.22f), new Color(0.95f, 0.88f, 0.36f),
             };
-            // Back-to-front: later bananas are "on top" and a bit brighter.
-            const int count = 260;
+            // Back-to-front: later bananas are "on top" and brighter. Tile = 2.6 m → a 0.46 m banana ≈ 180 px.
+            const int count = 900;
             for (int k = 0; k < count; k++)
             {
                 float depth = (float)k / count;
                 float cx = (float)rng.NextDouble() * size, cy = (float)rng.NextDouble() * size;
                 float ang = (float)rng.NextDouble() * Mathf.PI * 2f;
-                float len = 70f + (float)rng.NextDouble() * 40f;     // pixels
-                float thick = 9f + (float)rng.NextDouble() * 5f;
-                float bend = 6f + (float)rng.NextDouble() * 7f;
-                Color tint = tints[rng.Next(tints.Length)] * Mathf.Lerp(0.55f, 1.05f, depth);
+                float len = 150f + (float)rng.NextDouble() * 60f;
+                float thick = 24f + (float)rng.NextDouble() * 10f;
+                float bend = 14f + (float)rng.NextDouble() * 14f;
+                Color tint = tints[rng.Next(tints.Length)] * Mathf.Lerp(0.5f, 1.05f, depth * depth);
                 tint.a = 1f;
                 DrawBanana(px, size, cx, cy, ang, len, thick, bend, tint);
             }
@@ -166,7 +107,7 @@ namespace BillionBananas.EditorTools
             var imp = (TextureImporter)AssetImporter.GetAtPath(TexPath);
             imp.wrapMode = TextureWrapMode.Repeat;
             imp.mipmapEnabled = true;
-            imp.anisoLevel = 4;
+            imp.anisoLevel = 8;
             imp.SaveAndReimport();
             return AssetDatabase.LoadAssetAtPath<Texture2D>(TexPath);
         }
@@ -179,18 +120,17 @@ namespace BillionBananas.EditorTools
             for (int dy = -reach; dy <= reach; dy++)
                 for (int dx = -reach; dx <= reach; dx++)
                 {
-                    // Local frame: u along the banana (-0.5..0.5), w across.
-                    float lu = (dx * ca + dy * sa) / len;
+                    float lu = (dx * ca + dy * sa) / len; // along the banana (-0.5..0.5)
                     if (lu < -0.5f || lu > 0.5f) continue;
-                    float centre = bend * (1f - 4f * lu * lu); // arc
+                    float centre = bend * (1f - 4f * lu * lu);
                     float w = (-dx * sa + dy * ca) - centre;
                     float taper = Mathf.Sqrt(Mathf.Max(0f, 1f - 4f * lu * lu)) * 0.8f + 0.2f;
                     float half = thick * 0.5f * taper;
                     if (Mathf.Abs(w) > half) continue;
-                    float across = w / half;                         // -1..1
-                    float shade = Mathf.Lerp(1.08f, 0.5f, across * across) * (across < 0f ? 1f : 0.9f);
+                    float across = w / half;
+                    float shade = Mathf.Lerp(1.1f, 0.45f, across * across) * (across < 0f ? 1f : 0.88f);
                     Color c = tint * shade;
-                    if (Mathf.Abs(lu) > 0.46f) c = new Color(0.25f, 0.18f, 0.07f); // dark ends
+                    if (Mathf.Abs(lu) > 0.46f) c = new Color(0.25f, 0.18f, 0.07f);
                     c.a = 1f;
                     int x = ((Mathf.RoundToInt(cx) + dx) % size + size) % size;
                     int y = ((Mathf.RoundToInt(cy) + dy) % size + size) % size;
