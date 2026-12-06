@@ -1422,6 +1422,11 @@ RectTransform:
   m_AnchoredPosition: {x: 48, y: -232}
   m_SizeDelta: {x: 620, y: 50}
   m_Pivot: {x: 0, y: 1}
+--- !u!20 &108310079 stripped
+Camera:
+  m_CorrespondingSourceObject: {fileID: 7965422428548789089, guid: 0965c92c91468044fb4dcd07f1e26c4b, type: 3}
+  m_PrefabInstance: {fileID: 88707673529098391}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &109248175
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5749,6 +5754,73 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5793890182615899499, guid: dff5e620238b6ca4fa13328eaf32eecd, type: 3}
   m_PrefabInstance: {fileID: 780178565}
   m_PrefabAsset: {fileID: 0}
+--- !u!21 &783121474
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: LiberationSans SDF Material (Instance)
+  m_Shader: {fileID: 4800000, guid: fe393ace9b354375a9cb14cdbbc28be4, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 1
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _MainTex:
+        m_Texture: {fileID: 28684132378477856, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _ColorMask: 15
+    - _CullMode: 0
+    - _FaceDilate: 0
+    - _GradientScale: 10
+    - _MaskSoftnessX: 0
+    - _MaskSoftnessY: 0
+    - _OutlineSoftness: 0
+    - _OutlineWidth: 0.25
+    - _PerspectiveFilter: 0.875
+    - _ScaleRatioA: 0.9
+    - _ScaleRatioB: 1
+    - _ScaleRatioC: 0.73125
+    - _ScaleX: 1
+    - _ScaleY: 1
+    - _ShaderFlags: 0
+    - _Sharpness: 0
+    - _Stencil: 0
+    - _StencilComp: 8
+    - _StencilOp: 0
+    - _StencilReadMask: 255
+    - _StencilWriteMask: 255
+    - _TextureHeight: 1024
+    - _TextureWidth: 1024
+    - _UnderlayDilate: 0
+    - _UnderlayOffsetX: 0
+    - _UnderlayOffsetY: 0
+    - _UnderlaySoftness: 0
+    - _VertexOffsetX: 0
+    - _VertexOffsetY: 0
+    - _WeightBold: 0.75
+    - _WeightNormal: 0
+    m_Colors:
+    - _ClipRect: {r: -32767, g: -32767, b: 32767, a: 32767}
+    - _FaceColor: {r: 1, g: 1, b: 1, a: 1}
+    - _OutlineColor: {r: 0.27450982, g: 0.15686275, b: 0.039215688, a: 1}
+    - _UnderlayColor: {r: 0, g: 0, b: 0, a: 0.5}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
 --- !u!1001 &786590857
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7846,6 +7918,143 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
+--- !u!1 &1006270852
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1006270855}
+  - component: {fileID: 1006270854}
+  - component: {fileID: 1006270853}
+  m_Layer: 0
+  m_Name: StageText
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1006270853
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1006270852}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: "Y\u0131\u011F\u0131n k\xFC\xE7\xFCld\xFC: %90 kald\u0131!"
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+  m_sharedMaterial: {fileID: 783121474}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 783121474}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontColor: {r: 1, g: 0.85, b: 0.25, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: 0
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 72
+  m_fontSizeBase: 72
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 1
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 512
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656bu
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 0, z: 0, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!222 &1006270854
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1006270852}
+  m_CullTransparentMesh: 1
+--- !u!224 &1006270855
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1006270852}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1199625115}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 0, y: -170}
+  m_SizeDelta: {x: 1400, y: 120}
+  m_Pivot: {x: 0.5, y: 0.5}
 --- !u!1001 &1015114662
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9260,6 +9469,10 @@ MonoBehaviour:
   ChargeFill: {fileID: 1249275560}
   ChargeRoot: {fileID: 2103372634}
   SaleFadeTime: 1.2
+  StageText: {fileID: 1006270853}
+  StageBannerTime: 3.2
+  CounterPopScale: 1.18
+  CounterPopTime: 0.22
 --- !u!114 &1199625112
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9345,6 +9558,7 @@ RectTransform:
   - {fileID: 139588142}
   - {fileID: 2103372637}
   - {fileID: 1198408096}
+  - {fileID: 1006270855}
   - {fileID: 1765597331}
   - {fileID: 1735141326}
   m_Father: {fileID: 0}
@@ -16076,6 +16290,7 @@ GameObject:
   - component: {fileID: 2041068761}
   - component: {fileID: 2041068760}
   - component: {fileID: 2041068762}
+  - component: {fileID: 2041068763}
   m_Layer: 0
   m_Name: BananaPile
   m_TagString: Untagged
@@ -16144,6 +16359,24 @@ MonoBehaviour:
   Scale: 2.2
   Seed: 12345
   CastShadows: 0
+--- !u!114 &2041068763
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2041068759}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 52beafb4f8d740147802d2f3cb3fc88c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BillionBananas.Gameplay::BillionBananas.Gameplay.BananaPileStager
+  Session: {fileID: 318073272}
+  Visual: {fileID: 2041068762}
+  Dome: {fileID: 1708886144}
+  MoundScale: 0.05
+  TweenDuration: 1.1
+  VerticalLag: 0.18
 --- !u!1 &2050495767
 GameObject:
   m_ObjectHideFlags: 0
@@ -16259,6 +16492,147 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7515784567805527725, guid: 9e1c19970c7ba644887fa6e8e8c1edbf, type: 3}
   m_PrefabInstance: {fileID: 2057097708}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &2065054100
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2065054106}
+  - component: {fileID: 2065054105}
+  - component: {fileID: 2065054104}
+  - component: {fileID: 2065054103}
+  - component: {fileID: 2065054102}
+  - component: {fileID: 2065054101}
+  m_Layer: 0
+  m_Name: Feedback
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2065054101
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2065054100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fac0534fd0abfef409100b1f575f6b29, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BillionBananas.UI::BillionBananas.UI.SellPopups
+  Session: {fileID: 318073272}
+  SellBox: {fileID: 266149623}
+  Cam: {fileID: 108310079}
+  PoolSize: 16
+  Lifetime: 1.1
+  Rise: 1.4
+  FontSize: 7
+  BulkFontSize: 11
+  BulkThreshold: 10
+  TextColor: {r: 0.36, g: 0.86, b: 0.36, a: 1}
+  Offset: {x: 0, y: 1.2, z: 0}
+--- !u!114 &2065054102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2065054100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11c8f929123366140b08bab6609e95fb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BillionBananas.Gameplay::BillionBananas.Gameplay.DebugKeys
+  Session: {fileID: 318073272}
+  CameraJuice: {fileID: 88707673529098394}
+--- !u!114 &2065054103
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2065054100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62f412e447605ac4a9101a0e0ec38028, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BillionBananas.Gameplay::BillionBananas.Gameplay.FeedbackDirector
+  Session: {fileID: 318073272}
+  Hands: {fileID: 88707673529098392}
+  SellBox: {fileID: 266149623}
+  Stager: {fileID: 2041068763}
+  CameraJuice: {fileID: 88707673529098394}
+  Confetti: {fileID: 2065054104}
+  Audio: {fileID: 2065054105}
+  BulkSellThreshold: 10
+  ComboWindow: 0.6
+  MaxComboSteps: 8
+  MinCoinInterval: 0.09
+--- !u!114 &2065054104
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2065054100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 730ad5b3eb06b284995fa078a43ae19e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BillionBananas.Gameplay::BillionBananas.Gameplay.ConfettiBurst
+  Material: {fileID: 2100000, guid: e4fc58008d050a345b347348d377a9c4, type: 2}
+  ConfettiCount: 160
+  DustCount: 60
+  Colors:
+  - {r: 1, g: 0.83, b: 0.23, a: 1}
+  - {r: 1, g: 0.49, b: 0.19, a: 1}
+  - {r: 0.24, g: 0.78, b: 0.45, a: 1}
+  - {r: 0.2, g: 0.62, b: 0.95, a: 1}
+  - {r: 0.95, g: 0.3, b: 0.55, a: 1}
+  - {r: 1, g: 1, b: 1, a: 1}
+  DustColor: {r: 0.95, g: 0.87, b: 0.65, a: 0.7}
+--- !u!114 &2065054105
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2065054100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62e6121dfdce57b4d991561cb63bdd7c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BillionBananas.Gameplay::BillionBananas.Gameplay.GameAudio
+  Grab: {fileID: 0}
+  Throw: {fileID: 0}
+  Sell: {fileID: 0}
+  Coin: {fileID: 0}
+  StageUp: {fileID: 0}
+  WavesLoop: {fileID: 0}
+  SfxVolume: 0.8
+  AmbienceVolume: 0.35
+  Voices: 10
+  SpatialBlend: 0.6
+--- !u!4 &2065054106
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2065054100}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2066057704
 GameObject:
   m_ObjectHideFlags: 0
@@ -17327,6 +17701,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 71e13d6db69d39242a08e1c5a17c7e9e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BillionBananas.Gameplay::BillionBananas.Gameplay.FirstPersonController
+--- !u!114 &88707673529098394 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5167827545431213972, guid: 0965c92c91468044fb4dcd07f1e26c4b, type: 3}
+  m_PrefabInstance: {fileID: 88707673529098391}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f59c56f841df7154fa3c2aa15f81fec8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BillionBananas.Gameplay::BillionBananas.Gameplay.CameraJuice
 --- !u!1001 &6069348108190736264
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -17417,3 +17802,4 @@ SceneRoots:
   - {fileID: 773756338}
   - {fileID: 6069348108190736264}
   - {fileID: 1312187830}
+  - {fileID: 2065054106}
