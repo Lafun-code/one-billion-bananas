@@ -13418,6 +13418,8 @@ MonoBehaviour:
   CardSize: {x: 250, y: 74}
   ColumnGap: 28
   RowGap: 14
+  LevelBarHeight: 14
+  LevelSegmentGap: 3
 --- !u!114 &1199625111
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -23051,6 +23053,8 @@ MonoBehaviour:
   FarMaterial: {fileID: 2100000, guid: 0b0c6197d76e9bd4f8cbce3a1c394050, type: 2}
   NearCutRadius: 14
   FarTopOnlyDistance: 24
+  FarThinBand: 18
+  FarLowMeshDistance: 50
   FarBuildBudgetMs: 3
   PickRadiusScale: 1.35
   HighlightMaterial: {fileID: 0}

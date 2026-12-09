@@ -17,9 +17,9 @@ MonoBehaviour:
   Branch: 0
   Tier: 0
   Description: "Kuca\u011F\u0131na bir muz daha s\u0131\u011Far. Kollar a\u011Fr\u0131r ama Petra memnun."
-  MaxLevel: 4
+  MaxLevel: 10
   BaseCost: 10
-  CostMultiplier: 1.8
+  CostMultiplier: 1.45
   Mode: 0
   BaseValue: 1
   PerLevel: 1

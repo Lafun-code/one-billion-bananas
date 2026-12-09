@@ -16,12 +16,12 @@ MonoBehaviour:
   DisplayName: "Kraliyet M\xFChr\xFC"
   Branch: 2
   Tier: 2
-  Description: "Muz ba\u015F\u0131 \xF6deme \xD71,5. Her muza Petra'n\u0131n y\xFCz\xFC bas\u0131l\u0131r. Neden? Sorma."
-  MaxLevel: 3
-  BaseCost: 20000000
-  CostMultiplier: 8
+  Description: "Muz ba\u015F\u0131 \xF6deme \xD71,16. Her muza Petra'n\u0131n y\xFCz\xFC bas\u0131l\u0131r. Neden? Sorma."
+  MaxLevel: 10
+  BaseCost: 15000000
+  CostMultiplier: 2.4
   Mode: 1
   BaseValue: 1
-  PerLevel: 1.5
+  PerLevel: 1.16
   Requires: {fileID: 11400000, guid: 5b8865464e545264d8e496641488bb8d, type: 2}
-  RequiresLevel: 2
+  RequiresLevel: 4

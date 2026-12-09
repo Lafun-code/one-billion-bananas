@@ -16,12 +16,12 @@ MonoBehaviour:
   DisplayName: "Kol Kas\u0131"
   Branch: 1
   Tier: 1
-  Description: "F\u0131rlatma g\xFCc\xFC \xD71,25. Muz basketbolu art\u0131k bir kariyer."
-  MaxLevel: 3
+  Description: "F\u0131rlatma g\xFCc\xFC \xD71,08. Muz basketbolu art\u0131k bir kariyer."
+  MaxLevel: 10
   BaseCost: 30
-  CostMultiplier: 2
+  CostMultiplier: 1.6
   Mode: 1
   BaseValue: 1
-  PerLevel: 1.25
+  PerLevel: 1.08
   Requires: {fileID: 0}
   RequiresLevel: 1

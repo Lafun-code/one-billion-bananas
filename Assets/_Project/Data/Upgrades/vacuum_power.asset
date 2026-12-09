@@ -16,12 +16,12 @@ MonoBehaviour:
   DisplayName: Turbo Motor
   Branch: 0
   Tier: 3
-  Description: "Emme g\xFCc\xFC \xD71,7 (taban 25 muz/sn). U\u011Fultusu muhaf\u0131zlar\u0131 uyand\u0131r\u0131yor."
-  MaxLevel: 5
-  BaseCost: 500
-  CostMultiplier: 2.4
+  Description: "Emme g\xFCc\xFC \xD71,36 (taban 25 muz/sn). U\u011Fultusu muhaf\u0131zlar\u0131 uyand\u0131r\u0131yor."
+  MaxLevel: 10
+  BaseCost: 400
+  CostMultiplier: 1.75
   Mode: 1
   BaseValue: 25
-  PerLevel: 1.7
+  PerLevel: 1.36
   Requires: {fileID: 11400000, guid: 3187599c724b8f1408de531e3c9cc498, type: 2}
   RequiresLevel: 1

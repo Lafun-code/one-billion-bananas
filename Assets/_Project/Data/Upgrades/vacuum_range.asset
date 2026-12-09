@@ -16,12 +16,12 @@ MonoBehaviour:
   DisplayName: Uzun Hortum
   Branch: 0
   Tier: 4
-  Description: "Menzil +1,5 m. Uzaktan \xE7ek, uzaktan bo\u015Falt."
-  MaxLevel: 3
-  BaseCost: 1500
-  CostMultiplier: 2.5
+  Description: "Menzil +0,6 m. Uzaktan \xE7ek, uzaktan bo\u015Falt."
+  MaxLevel: 10
+  BaseCost: 1200
+  CostMultiplier: 1.6
   Mode: 0
   BaseValue: 5
-  PerLevel: 1.5
+  PerLevel: 0.6
   Requires: {fileID: 11400000, guid: b9b6f55f7436e914581ba0de0a59b111, type: 2}
   RequiresLevel: 1

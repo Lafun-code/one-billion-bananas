@@ -16,12 +16,12 @@ MonoBehaviour:
   DisplayName: "Olgunla\u015Ft\u0131rma"
   Branch: 2
   Tier: 0
-  Description: "Muz ba\u015F\u0131 \xF6deme \xD71,5. Hazine sar\u0131 muzu sever."
-  MaxLevel: 3
+  Description: "Muz ba\u015F\u0131 \xF6deme \xD71,17. Hazine sar\u0131 muzu sever."
+  MaxLevel: 10
   BaseCost: 80
-  CostMultiplier: 5
+  CostMultiplier: 2.1
   Mode: 1
   BaseValue: 1
-  PerLevel: 1.5
+  PerLevel: 1.17
   Requires: {fileID: 0}
   RequiresLevel: 1

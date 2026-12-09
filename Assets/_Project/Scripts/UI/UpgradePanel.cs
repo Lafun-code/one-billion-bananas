@@ -27,6 +27,11 @@ namespace BillionBananas.UI
         public Vector2 CardSize = new Vector2(250f, 74f);
         public float ColumnGap = 28f;
         public float RowGap = 14f;
+        [Tooltip("Segmented level strip under each card (one segment per level).")]
+        public float LevelBarHeight = 14f;
+        public float LevelSegmentGap = 3f;
+
+        private float CardHeight => CardSize.y + LevelBarHeight;
 
         private static readonly string[] BranchNames = { "TAŞIMA", "KÖLE", "DEĞER", "OTOMASYON" };
         private static readonly Color[] BranchColors =
@@ -47,6 +52,7 @@ namespace BillionBananas.UI
             public Image Background, Border;
             public TMP_Text Title, Level, Cost;
             public Button Button;
+            public readonly List<Image> Segments = new List<Image>();
             public readonly List<Image> InLines = new List<Image>();
         }
 
@@ -118,9 +124,14 @@ namespace BillionBananas.UI
             foreach (var d in Session.Catalog) if (d != null) maxTier = Mathf.Max(maxTier, d.Tier);
             int columns = BranchNames.Length;
             float width = columns * CardSize.x + (columns - 1) * ColumnGap;
-            float height = 60f + (maxTier + 1) * (CardSize.y + RowGap);
+            float height = 60f + (maxTier + 1) * (CardHeight + RowGap);
             tree.sizeDelta = new Vector2(width, height);
-            tree.anchoredPosition = new Vector2(0f, 10f);
+            // Fit between the title/wallet (top ~100 px) and the info/hint lines (bottom ~95 px).
+            const float top = 100f, bottom = 95f;
+            float room = rootRect.rect.height - top - bottom;
+            float scale = room > 0f ? Mathf.Min(1f, room / height) : 1f;
+            tree.localScale = new Vector3(scale, scale, 1f);
+            tree.anchoredPosition = new Vector2(0f, (bottom - top) * 0.5f);
 
             var title = NewText("Title", rootRect, "<b>KRALİYET AMBARI</b>  <size=60%>— zincirini kendin satın al</size>", 34, TextAlignmentOptions.Center);
             Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -38f), new Vector2(width, 50f));
@@ -151,8 +162,8 @@ namespace BillionBananas.UI
                 var req = card.Def.Requires;
                 Card from;
                 if (req == null || !byId.TryGetValue(req, out from) || req.Branch != card.Def.Branch) continue; // cross-branch: shown as "Kilitli" text
-                card.InLines.Add(MakeLine(lineLayer, from.Rect.anchoredPosition + new Vector2(0f, -CardSize.y * 0.5f),
-                    card.Rect.anchoredPosition + new Vector2(0f, CardSize.y * 0.5f)));
+                card.InLines.Add(MakeLine(lineLayer, from.Rect.anchoredPosition + new Vector2(0f, -CardHeight * 0.5f),
+                    card.Rect.anchoredPosition + new Vector2(0f, CardHeight * 0.5f)));
             }
         }
 
@@ -162,12 +173,13 @@ namespace BillionBananas.UI
         {
             int column = Mathf.Clamp((int)def.Branch, 0, BranchNames.Length - 1);
             var rect = NewRect("Card_" + def.Id, parent);
-            Place(rect, new Vector2(0f, 1f), new Vector2(ColumnX(column), -60f - CardSize.y * 0.5f - def.Tier * (CardSize.y + RowGap)), CardSize);
+            Place(rect, new Vector2(0f, 1f), new Vector2(ColumnX(column), -60f - CardHeight * 0.5f - def.Tier * (CardHeight + RowGap)),
+                new Vector2(CardSize.x, CardHeight));
 
             var border = rect.gameObject.AddComponent<Image>();
             border.color = BranchColors[column];
             var bg = NewRect("Bg", rect).gameObject.AddComponent<Image>();
-            Stretch(bg.rectTransform, 3f);
+            Inset(bg.rectTransform, new Vector4(3f, 3f, 3f, LevelBarHeight));
             var button = rect.gameObject.AddComponent<Button>();
             button.targetGraphic = bg;
             button.transition = Selectable.Transition.None; // Refresh() colours the card by state
@@ -189,8 +201,32 @@ namespace BillionBananas.UI
             card.Level = NewText("Level", rect, "", 18, TextAlignmentOptions.TopRight);
             Inset(card.Level.rectTransform, new Vector4(170f, 5f, 8f, 34f));
             card.Cost = NewText("Cost", rect, "", 19, TextAlignmentOptions.BottomLeft);
-            Inset(card.Cost.rectTransform, new Vector4(10f, 40f, 10f, 5f));
+            Inset(card.Cost.rectTransform, new Vector4(10f, 40f, 10f, LevelBarHeight + 2f));
+            BuildLevelBar(card, rect);
             return card;
+        }
+
+        /// <summary>The strip under the card: one segment per level, filled in the branch colour as levels are bought.</summary>
+        private void BuildLevelBar(Card card, RectTransform rect)
+        {
+            var bar = NewRect("LevelBar", rect);
+            bar.anchorMin = Vector2.zero;
+            bar.anchorMax = new Vector2(1f, 0f);
+            bar.pivot = new Vector2(0.5f, 0f);
+            bar.offsetMin = new Vector2(3f, 3f);
+            bar.offsetMax = new Vector2(-3f, LevelBarHeight - 2f);
+            int n = Mathf.Max(1, card.Def.MaxLevel);
+            for (int i = 0; i < n; i++)
+            {
+                var seg = NewRect("Seg" + (i + 1), bar);
+                seg.anchorMin = new Vector2((float)i / n, 0f);
+                seg.anchorMax = new Vector2((float)(i + 1) / n, 1f);
+                seg.offsetMin = new Vector2(i == 0 ? 0f : LevelSegmentGap * 0.5f, 0f);
+                seg.offsetMax = new Vector2(i == n - 1 ? 0f : -LevelSegmentGap * 0.5f, 0f);
+                var img = seg.gameObject.AddComponent<Image>();
+                img.raycastTarget = false;
+                card.Segments.Add(img);
+            }
         }
 
         private void ShowInfo(UpgradeDefinition def)
@@ -223,6 +259,10 @@ namespace BillionBananas.UI
                 float alpha = prereq ? 1f : 0.35f;
                 var bc = c.Border.color;
                 c.Border.color = new Color(bc.r, bc.g, bc.b, alpha);
+                for (int i = 0; i < c.Segments.Count; i++)
+                    c.Segments[i].color = i < level
+                        ? new Color(bc.r, bc.g, bc.b, alpha)
+                        : new Color(0.05f, 0.05f, 0.05f, prereq ? 0.9f : 0.5f);
                 foreach (var line in c.InLines) line.color = new Color(1f, 1f, 1f, prereq ? 0.8f : 0.2f);
             }
         }

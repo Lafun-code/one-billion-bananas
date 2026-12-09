@@ -16,12 +16,12 @@ MonoBehaviour:
   DisplayName: "Spor Ayakkab\u0131"
   Branch: 1
   Tier: 0
-  Description: "Ko\u015Fma h\u0131z\u0131 +1. Ayakkab\u0131lar bir muhaf\u0131zdan '\xF6d\xFCn\xE7' al\u0131nd\u0131."
-  MaxLevel: 3
+  Description: "Ko\u015Fma h\u0131z\u0131 +0,4. Ayakkab\u0131lar bir muhaf\u0131zdan '\xF6d\xFCn\xE7' al\u0131nd\u0131."
+  MaxLevel: 10
   BaseCost: 40
-  CostMultiplier: 2
+  CostMultiplier: 1.6
   Mode: 0
   BaseValue: 5
-  PerLevel: 1
+  PerLevel: 0.4
   Requires: {fileID: 0}
   RequiresLevel: 1

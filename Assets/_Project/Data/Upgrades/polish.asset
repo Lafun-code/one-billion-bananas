@@ -16,12 +16,12 @@ MonoBehaviour:
   DisplayName: Fiyonklu Ambalaj
   Branch: 2
   Tier: 1
-  Description: "Muz ba\u015F\u0131 \xF6deme \xD71,25. \xC7ukura giden muz bile \u015F\u0131k olmal\u0131."
-  MaxLevel: 4
-  BaseCost: 25000
-  CostMultiplier: 4
+  Description: "Muz ba\u015F\u0131 \xF6deme \xD71,1. \xC7ukura giden muz bile \u015F\u0131k olmal\u0131."
+  MaxLevel: 10
+  BaseCost: 20000
+  CostMultiplier: 1.75
   Mode: 1
   BaseValue: 1
-  PerLevel: 1.25
+  PerLevel: 1.1
   Requires: {fileID: 11400000, guid: ef5cd41cc8887d3499b81012c2f2335e, type: 2}
-  RequiresLevel: 2
+  RequiresLevel: 4
