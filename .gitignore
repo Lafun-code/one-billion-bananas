@@ -47,3 +47,8 @@ Docs/.trash/
 # OS
 .DS_Store
 Thumbs.db
+
+# Cartoon 3D Factory (Harning) — lisans yeniden dağıtımı yasaklıyor; dosyalar repo'ya girmez.
+# Kurulum: paketi indir, Models/ içindeki glb'leri bu klasöre kopyala (bkz. Docs/Assets/Fabrika Assetleri.md)
+Assets/_Project/Art/ThirdParty/Cartoon3DFactory/*.glb
+Assets/_Project/Art/ThirdParty/Cartoon3DFactory/LICENSE.txt

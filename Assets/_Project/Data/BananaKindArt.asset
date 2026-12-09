@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f566a60fdeac0b04abe2f844e6163dfb, type: 3}
+  m_Name: BananaKindArt
+  m_EditorClassIdentifier: BillionBananas.Gameplay::BillionBananas.Gameplay.BananaKindArt
+  Unripe: {fileID: 2100000, guid: 825b5149b4a021e4382ca3696c54c883, type: 2}
+  Golden: {fileID: 2100000, guid: e5af83f2d5a563e41a052c88f200ab74, type: 2}
+  Emerald: {fileID: 2100000, guid: bbc9fe2c624718044b39936104340156, type: 2}
+  EmeraldTip: {fileID: 2100000, guid: e5af83f2d5a563e41a052c88f200ab74, type: 2}
+  EmeraldMesh: {fileID: 4300000, guid: defeb480d7f0f574d8799e072f20c437, type: 2}
+  EmeraldMeshLod1: {fileID: 4300000, guid: dbc509c2114893b40b50820c4f18342e, type: 2}

@@ -17,3 +17,9 @@ Claude Code bağlantısı projenin kökündeki `.mcp.json` dosyasında:
 - Bağlanmıyorsa: MCP for Unity penceresinde server çalışıyor mu, port 8080 mi?
 - Bağlantı kopması domain reload (script derleme) sırasında normal, birkaç saniye bekle.
 - `uv` gerekli (kurulu: Python311/Scripts/uv).
+
+## Blender köprüsü (2026-12-09)
+- MCP for Unity'nin `blender_bridge` aracı Blender'a doğrudan bağlanır (127.0.0.1:9876); Claude'a ayrıca Blender MCP sunucusu eklemeye gerek yok.
+- Kurulum: `uvx mcp-for-blender install-addon` → Blender'da *Interface: MCP for Blender*'ı aç → 3D görünüm `N` paneli → **Start MCP Server**.
+- Blender Lab'ın resmi **MCP** eklentisini kapalı tut: aynı portu kapıyor, protokolü farklı, komutlar zaman aşımına düşüyor.
+- glb importu için Unity'de **glTFast** paketi gerekli. Kullanım örneği: [[Tech/Muz Modeli]].
