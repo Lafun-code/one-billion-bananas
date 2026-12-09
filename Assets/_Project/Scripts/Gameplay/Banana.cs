@@ -75,6 +75,30 @@ namespace BillionBananas.Gameplay
             if (_collider != null) _collider.isTrigger = held;
         }
 
+        [Tooltip("Below this speed (m/s) a banana touching the ground brakes hard and settles, instead of rolling on.")]
+        public float SettleSpeed = 0.8f;
+        [Tooltip("How fast a slow, grounded banana loses its roll (1/s).")]
+        public float RollBrake = 6f;
+
+        private float _lastContactTime = -1f;
+
+        private void OnCollisionStay(Collision collision) => _lastContactTime = Time.time;
+        private void OnCollisionEnter(Collision collision) => _lastContactTime = Time.time;
+
+        /// <summary>The capsule collider rolls with no resistance; brake it while it lies on something and is slow.</summary>
+        private void FixedUpdate()
+        {
+            if (IsHeld || Body == null || Body.isKinematic || Body.IsSleeping()) return;
+            if (Time.time - _lastContactTime > 0.1f) return; // in the air: keep the throw
+            float speed = Body.linearVelocity.magnitude;
+            if (speed > SettleSpeed) return;
+            float k = Mathf.Exp(-RollBrake * Time.fixedDeltaTime);
+            Body.angularVelocity *= k;
+            Vector3 v = Body.linearVelocity;
+            Body.linearVelocity = new Vector3(v.x * k, v.y, v.z * k);
+            if (speed < 0.05f && Body.angularVelocity.sqrMagnitude < 0.01f) Body.Sleep();
+        }
+
         internal void ResetForSpawn()
         {
             IsSold = false;
