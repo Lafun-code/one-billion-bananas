@@ -12,9 +12,11 @@ namespace BillionBananas.UI
     {
         public GameSession Session;
         public PlayerHands Hands;
+        [Tooltip("Optional: its prompt replaces the hands' prompt while build mode is on.")]
+        public BuildMode Build;
         public SellBox SellBox;
-        [Tooltip("Optional: shows the automation rate next to the pit counter.")]
-        public AutomationDriver Automation;
+        [Tooltip("Optional: shows the belts' delivery rate next to the pit counter.")]
+        public BuildGrid Grid;
         public TMP_Text MoneyText;
         public TMP_Text PileText;
         public TMP_Text SoldText;
@@ -47,7 +49,6 @@ namespace BillionBananas.UI
                 Session.PileStageReached += OnStageReached;
             }
             if (SellBox != null) SellBox.Sold += OnSold;
-            if (Automation != null) Automation.RatesChanged += RefreshCounters;
             if (StageText != null) StageText.gameObject.SetActive(false);
             RefreshCounters();
         }
@@ -61,7 +62,6 @@ namespace BillionBananas.UI
                 Session.PileStageReached -= OnStageReached;
             }
             if (SellBox != null) SellBox.Sold -= OnSold;
-            if (Automation != null) Automation.RatesChanged -= RefreshCounters;
             WatchCarrier(null);
         }
 
@@ -92,9 +92,9 @@ namespace BillionBananas.UI
                                 + "   <size=70%>(aşama " + PileStages.Label(Session.PileStage) + ")</size>";
             if (SoldText != null)
             {
-                double rate = Automation != null ? Automation.TotalRate : 0;
+                double rate = Grid != null ? Grid.DeliveredRate : 0;
                 SoldText.text = "Çukura atılan: " + NumberFormat.Grouped(eco.BananasSold)
-                                + (rate > 0 ? "   <size=70%><color=#9BE08A>otomasyon +" + NumberFormat.Rate(rate) + "</color></size>" : "");
+                                + (rate > 0 ? "   <size=70%><color=#9BE08A>bantlar +" + NumberFormat.Rate(rate) + "</color></size>" : "");
             }
         }
 
@@ -125,7 +125,7 @@ namespace BillionBananas.UI
         {
             if (Hands != null)
             {
-                string prompt = Hands.CurrentPrompt;
+                string prompt = Build != null && Build.IsActive ? Build.CurrentPrompt : Hands.CurrentPrompt;
                 if (!ReferenceEquals(prompt, _lastPrompt) && PromptText != null)
                 {
                     _lastPrompt = prompt;

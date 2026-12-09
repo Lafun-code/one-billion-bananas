@@ -32,12 +32,12 @@ namespace BillionBananas.Gameplay
         /// <summary>Sells bananas that are only a number (e.g. vacuum contents).</summary>
         public void SellBulk(long count) => SellBulk(BananaCounts.Of(BananaKind.Normal, count));
 
-        /// <summary>Sells a mixed packet of count-only bananas (vacuum tank).</summary>
-        public void SellBulk(BananaCounts counts)
+        /// <summary>Sells a mixed packet of count-only bananas (vacuum tank, belts with <paramref name="byMachine"/>).</summary>
+        public void SellBulk(BananaCounts counts, bool byMachine = false)
         {
             long count = counts.Total;
             if (count <= 0 || Session == null) return;
-            Session.RequestSell(counts);
+            Session.RequestSell(counts, byMachine);
             Sold?.Invoke(count, transform.position);
         }
     }

@@ -69,12 +69,8 @@ namespace BillionBananas.Core
             { "price", new StoryLine(Petra, "Olgun muz, mutlu kral. Mutlu kral, mutlu… kral.") },
             { "vacuum_power", new StoryLine(Petra, "Daha güçlü motor! Atalarımız motoru icat ettiğinde… (muhafızlar uyuyakaldı)", 4f) },
             { "polish", new StoryLine(Petra, "Fiyonk. Çukura giden muz bile şık olmalı. Neden mi? Sorma.") },
-            { "conveyor", new StoryLine(Petra, "Makineler! Daha hızlı, daha… sadık.") },
-            { "monkey_team", new StoryLine(Petra, "Daha çok köle, daha çok… mutluluk. Hepimiz için. Özellikle benim için.", 3.8f) },
+            { "belt_speed", new StoryLine(Petra, "Makineler! Daha hızlı, daha… sadık.") },
             { "royal_seal", new StoryLine(Petra, "Her muzda yüzüm var. Doğal olarak.") },
-            { "cannon", new StoryLine(Petra, "Muzları gökyüzüne mi atıyoruz? Bu… pazarlama.") },
-            { "pipeline", new StoryLine(Petra, "Boru mu? Ne borusu? Ben boru görmüyorum. Sen de görmüyorsun.", 3.8f) },
-            { "pipeline_valve", new StoryLine(Petra, "O vanaya dokunma. Taçlı vanalar kraliyet malıdır.") },
         };
 
         /// <summary>Line for an upgrade bought for the first time, if it has one.</summary>

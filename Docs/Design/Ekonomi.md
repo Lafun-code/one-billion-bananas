@@ -7,7 +7,7 @@
 ## Kurallar
 - Para birimi **Muz Coin** (`MC`), çukura atılan her muz için ödenir.
 - Muz başı ödeme = 1 × **Değer** dalındaki bütün çarpanlar (en fazla ≈ ×40,9).
-- Otomasyon düğümleri muz/sn ekler (`Add`) ya da bir tesisin hızını çarpar (`Multiply`). Davranışı Parça 4'te.
+- Otomasyon (2026-12-09 yeniden): eski sayı bazlı düğümler (Konveyör, Maymun Ekibi, Muz Topu, Boru Hattı…) kaldırıldı. Ağaçta sadece **Bant Yağı** (`belt_speed`, 10 kademe, 50K ×1,8, bant hızı ×1,3). Makineler yapı modunda tane tane alınır (`Core/BuildCatalog.cs`): bant 5K ×1,02, maymun 20K ×1,15; maymun yükseltmesi Büyücü 300K, Ultra 4M (`Core/MonkeyTiers.cs`). Kaldırınca hepsi tam iade. Rakamlar yer tutucu; asıl denge ileride **muz soyma makineleriyle** kurulacak (kullanıcı kararı).
 - Ağaç ekranı (Kraliyet Ambarı, E veya Tab): 4 sütun, kart rengi durumu gösterir (alınabilir / para yetmiyor / kilitli / tamam). Aynı daldaki önkoşullar çizgiyle, dallar arası önkoşullar "Kilitli: X" yazısıyla gösterilir.
 
 ## Ağaç (2026-12-09: otomasyon dışı her düğüm 10 kademe; otomasyon değişmedi)
@@ -50,6 +50,7 @@ Kartın altında seviye sayısı kadar segmentli bir şerit var; alınan kademel
 Otomasyon öncesi ~80 satın alma (eskiden ~30); bot ilk saatte ortalama ~40 sn'de bir şey alıyor, en uzun boşluk ~12 dk. Gerçek oyuncu yürür, nişan alır ve optimal almaz; tahmini oynanış **5–8 saat**. Test aralığı: bot 3–6 sa, vakum < 12 dk, konveyör 40–110 dk.
 
 ## Açık
+- Aşağıdaki simülasyon tablosundaki konveyör/maymun ekibi/top/boru satırları eski otomasyona ait; yeni otomasyon (bant + maymun + soyma makineleri) dengelenince yeniden ölçülecek. Şu an bir bant hattı en fazla ~2–27 muz/sn taşıyor, vakumun gerisinde.
 - Erken oyunun bot süresi kısa (vakum 7 dk); vakumun yürüme modeli (30/menzil sn) canlı oyunda ölçülmeli — canlı oyunda ölçülüp el kademesi oranları güncellenmeli.
 - "Çalışkan köle" çarpanı (oyuncu aktifken otomasyon +%X) henüz yok.
 - Efsane (prestige) çarpanı bu tabloya Parça 5'te eklenecek.

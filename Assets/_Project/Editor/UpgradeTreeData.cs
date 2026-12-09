@@ -37,7 +37,7 @@ namespace BillionBananas.EditorTools
 
         private static readonly Row[] Rows =
         {
-            // Every non-automation node has 10 levels (2026-12-09); automation untouched.
+            // Every node has 10 levels except one-off unlocks (2026-12-09).
             // Taşıma — hands, then the vacuum (Docs/Plans/2026-12-08-vakum.md).
             R("carry", UpgradeBranch.Transport, 0, "Kucak", "Kucağına bir muz daha sığar. Kollar ağrır ama Petra memnun.", 10, 10, 1.45, ValueMode.Add, 1, 1),
             R("vacuum", UpgradeBranch.Transport, 1, "Muz Vakumu", "Yığına tut, muzları içine çeker; çukura tut, püskürtür. Petra buna 'kraliyet süpürgesi' diyor.", 1, 250, 1, ValueMode.Add, 0, 1, "carry", 2),
@@ -54,15 +54,8 @@ namespace BillionBananas.EditorTools
             R("polish", UpgradeBranch.Value, 1, "Fiyonklu Ambalaj", "Muz başı ödeme ×1,1. Çukura giden muz bile şık olmalı.", 10, 20000, 1.75, ValueMode.Multiply, 1, 1.1f, "price", 4),
             R("royal_seal", UpgradeBranch.Value, 2, "Kraliyet Mührü", "Muz başı ödeme ×1,16. Her muza Petra'nın yüzü basılır. Neden? Sorma.", 10, 1.5e7, 2.4, ValueMode.Multiply, 1, 1.16f, "polish", 4),
 
-            // Otomasyon — tiers 5–8 (Value = bananas/second added, or a rate multiplier).
-            R("conveyor", UpgradeBranch.Automation, 0, "Konveyör Bandı", "Yığından çukura 2.000 muz/sn. Gıcırdar, ama durmaz.", 1, 2e6, 1, ValueMode.Add, 0, 2000, "vacuum_power"),
-            R("conveyor_speed", UpgradeBranch.Automation, 1, "Bant Yağı", "Konveyör ×1,35. Yağ muz kabuğundan, sorma.", 5, 1.5e6, 2.2, ValueMode.Multiply, 1, 1.35f, "conveyor"),
-            R("monkey_team", UpgradeBranch.Automation, 2, "Maymun Ekibi", "+4.000 muz/sn. Yeni köleler geldi; sen artık ustabaşısın.", 5, 6e7, 1.8, ValueMode.Add, 0, 4000, "conveyor_speed", 2),
-            R("monkey_whistle", UpgradeBranch.Automation, 3, "Ustabaşı Düdüğü", "Maymun ekipleri ×1,3. Düdük çaldıkça herkes biraz daha hızlı üzülür.", 4, 1.5e8, 2.5, ValueMode.Multiply, 1, 1.3f, "monkey_team", 2),
-            R("cannon", UpgradeBranch.Automation, 4, "Muz Topu", "+100.000 muz/sn. Çukura nişan alır. Çoğunlukla.", 1, 5e8, 1, ValueMode.Add, 0, 100000, "monkey_team", 3),
-            R("cannon_powder", UpgradeBranch.Automation, 5, "Barut", "Muz topu ×1,4. Kaşları geri çıkar.", 4, 6e8, 2.5, ValueMode.Multiply, 1, 1.4f, "cannon"),
-            R("pipeline", UpgradeBranch.Automation, 6, "Gizli Boru Hattı", "+1.000.000 muz/sn. Çukurun dibinde bir boru var. Kimse bir şey demesin.", 1, 6e9, 1, ValueMode.Add, 0, 1000000, "cannon_powder", 2),
-            R("pipeline_valve", UpgradeBranch.Automation, 7, "Petra'nın Vanası", "Boru hattı ×1,5. Vananın üstünde küçük bir taç var.", 3, 8e9, 3, ValueMode.Multiply, 1, 1.5f, "pipeline"),
+            // Otomasyon — player-built belts + monkey workers (Docs/Plans/2026-12-09-buyu-kitabi-otomasyon.md).
+            R("belt_speed", UpgradeBranch.Automation, 0, "Bant Yağı", "Bütün bantlar ×1,3 hızlı (taban 0,5 m/sn). Yağ muz kabuğundan, sorma.", 10, 50000, 1.8, ValueMode.Multiply, 0.5f, 1.3f),
         };
 
         [MenuItem("Billion Bananas/Rebuild Upgrade Tree Data")]

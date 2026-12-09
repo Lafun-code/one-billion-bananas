@@ -125,7 +125,7 @@ namespace BillionBananas.EditorTools
                 moved++;
             }
 
-            AutomationBuilder.Build();
+            BuildModeBuilder.Build(); // player-built automation (belts, monkeys) replaced the fixed facilities
 
             // 4) Camera / shadows / fog for a 40 m mountain on a 430 m island.
             foreach (var cam in Object.FindObjectsByType<Camera>(FindObjectsInactive.Include))

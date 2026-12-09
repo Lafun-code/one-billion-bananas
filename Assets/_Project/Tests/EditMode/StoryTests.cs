@@ -25,7 +25,7 @@ namespace BillionBananas.Tests
         [Test]
         public void EveryNewTier_HasAPetraLine()
         {
-            foreach (var id in new[] { "vacuum", "vacuum_power", "conveyor", "monkey_team", "cannon", "pipeline" })
+            foreach (var id in new[] { "vacuum", "vacuum_power", "belt_speed" })
             {
                 Assert.IsTrue(StoryScript.TryForUpgrade(id, out StoryLine line), id);
                 Assert.AreEqual(StoryScript.Petra, line.Speaker);

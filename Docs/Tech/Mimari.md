@@ -8,6 +8,8 @@ Assets/_Project/
   Scripts/Gameplay/    BillionBananas.Gameplay (Core, Unity.InputSystem)
     GameSession, Banana, BananaPool, BananaPile, SellBox, Bucket, Wheelbarrow, SellRamp,
     FirstPersonController, PlayerHands, IInteractable, ICarrier, UpgradeTerminal, UnlockOnUpgrade
+  Scripts/Core/BeltNetwork, BuildCatalog   bant ağı (hücre, parça, sabit adımlı akış) + yapı fiyatları
+  Scripts/Gameplay/Build/  BuildGrid, BuildMode, BeltVisual, BeltItemRenderer (yapı modu + görünür otomasyon)
   Scripts/UI/          BillionBananas.UI (Core, Gameplay, TMP, UGUI)
     Hud, UpgradePanel
   Input/BananaControls.inputactions   (map "Player": Move, Look, Jump, Sprint, Grab, Drop, Interact, ToggleUpgrades, Cancel)

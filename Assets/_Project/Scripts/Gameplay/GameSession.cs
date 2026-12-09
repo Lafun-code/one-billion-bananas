@@ -90,7 +90,10 @@ namespace BillionBananas.Gameplay
         public void RequestSell(BananaKind kind) => RequestSell(BananaCounts.Of(kind, 1));
 
         /// <summary>Sells a mixed packet: each kind at <see cref="CurrentBananaValue"/> × its multiplier.</summary>
-        public void RequestSell(BananaCounts counts)
+        public void RequestSell(BananaCounts counts) => RequestSell(counts, false);
+
+        /// <summary>As <see cref="RequestSell(BananaCounts)"/>; <paramref name="byMachine"/> counts it as automation in the stats.</summary>
+        public void RequestSell(BananaCounts counts, bool byMachine)
         {
             double value = CurrentBananaValue;
             for (int k = BananaKinds.Count - 1; k >= 0; k--) // rarest first: a short InFlight never loses them
@@ -102,7 +105,8 @@ namespace BillionBananas.Gameplay
                 double each = value * BananaKinds.ValueMultiplier(kind);
                 Economy.Sell(n, each);
                 long sold = Economy.BananasSold - before;
-                _stats.ByHand += sold;
+                if (byMachine) _stats.ByMachine += sold;
+                else _stats.ByHand += sold;
                 _stats.CoinsEarned += sold * each;
                 if (kind == BananaKind.Golden) _stats.Golden += sold;
                 else if (kind == BananaKind.Emerald) _stats.Emerald += sold;
@@ -114,31 +118,6 @@ namespace BillionBananas.Gameplay
         public event Action<BananaKind, long> RareSold;
 
         public bool RequestBuyUpgrade(UpgradeDefinition def) => Upgrades.TryBuy(def, Economy);
-
-        /// <summary>Automation: takes up to <paramref name="count"/> from the pile and drops them straight into the pit.
-        /// Count-based (no physics). Returns how many were moved.</summary>
-        public long RequestAutoMove(long count)
-        {
-            long taken = Economy.TakeFromPile(count);
-            if (taken <= 0) return 0;
-            // Machines move a count, not single bananas: they earn the mean value of a random banana.
-            double value = CurrentBananaValue * BananaKinds.ExpectedMultiplier;
-            _stats.ByMachine += taken;
-            _stats.CoinsEarned += taken * value;
-            Economy.Sell(taken, value);
-            return taken;
-        }
-
-        /// <summary>Bananas per second of one automation facility from the current upgrade levels.</summary>
-        public double AutomationRate(Facility facility) => Automation.Rate(facility, UpgradeValueOrZero);
-
-        public double TotalAutomationRate => Automation.TotalRate(UpgradeValueOrZero);
-
-        private double UpgradeValueOrZero(string id)
-        {
-            var def = FindUpgrade(id);
-            return def != null ? Upgrades.Value(def) : 0;
-        }
 
         /// <summary>
         /// Debug: sells bananas straight from the pile (no money) until the next visual stage.

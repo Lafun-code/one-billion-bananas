@@ -70,9 +70,9 @@ Akışı büyüten asıl merdiven. Her kademe yaklaşık **10 kat** sıçrama; 1
 | 1 | **Çıplak el** | Tek muz taşı/fırlat | ~0,5 muz/sn |
 | 2 | **Avuç / kucak** | Aynı anda 5 muz | ~3/sn |
 | 3–4 | **Muz Vakumu** (2026-12-08, kova + el arabasının yerine) | Yığına tut → muzlar uçarak hazneye girer; çukura tut → püskürterek boşaltır. Hazne 60→984, emme 25→355/sn, menzil 5→9,5 m (upgrade). Detay: [[Plans/2026-12-08-vakum]] | ~4→~100/sn |
-| 5 | **Konveyör bandı** | Yığından tezgâha sürekli akış; oyuncu besler/hızlandırır | ~2.000/sn |
-| 6 | **Maymun işçi ekibi** | Satın alınan otomasyon ekipleri; görselde maymunlar taşır | ~20.000/sn |
-| 7 | **Muz topu** | Yığından sahildeki gemiye muz fırlatan dev top | ~200.000/sn |
+| 5 | **Konveyör bandı** (2026-12-09 yeniden) | Oyuncu yapı modunda (B) 1 m grid'e tane tane bant kurar; bantlar çukurun 20 girişinden birine bağlanır, muzlar görünür şekilde akar. Taban 0,5 m/sn (hat başı 2 muz/sn), "Bant Yağı" ×1,3 × 10 kademe | 2 → ~27/sn hat başı |
+| 6 | **Maymun işçiler, 3 tier** (2026-12-09) | Bant başına kurulan istasyon: Yardımcı (yığına yürür, 3'lü taşır) → Büyücü (büyü kitabı, 4 muz/sn, ham atlar) → Ultra (altın eldiven, 12 muz/sn, nadirleri önce). E ile yerinde yükseltme. Detay: [[Plans/2026-12-09-buyu-kitabi-otomasyon]] | bant hızıyla sınırlı |
+| 7 | **Muz topu** (eski plan, yeniden tasarlanacak; ekonomi muz soyma makineleriyle dengelenecek) | Yığından sahildeki gemiye muz fırlatan dev top | ~200.000/sn |
 | 8 | **Muz boru hattı / kargo gemisi** | Final tesis; yığını eritir | ~2.000.000/sn |
 
 Notlar:

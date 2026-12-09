@@ -91,11 +91,15 @@ namespace BillionBananas.Tests
         }
 
         [Test]
-        public void Automation_EarnsTheMeanKindValue()
+        public void MachineSales_CountAsMachineInTheStats()
         {
             var s = _rig.Session;
-            Assert.AreEqual(100L, s.RequestAutoMove(100));
-            Assert.AreEqual(100 * BananaKinds.ExpectedMultiplier, s.Economy.Money, 1e-6);
+            s.RequestTake(3);
+            s.RequestSell(BananaCounts.Of(BananaKind.Golden, 1), byMachine: true);
+            s.RequestSell(BananaCounts.Of(BananaKind.Normal, 2));
+            Assert.AreEqual(1, s.Stats.ByMachine);
+            Assert.AreEqual(2, s.Stats.ByHand);
+            Assert.AreEqual(502.0, s.Economy.Money, 1e-6);
         }
 
         [Test]

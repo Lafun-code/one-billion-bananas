@@ -729,6 +729,53 @@ namespace BillionBananas.Gameplay
             return true;
         }
 
+        /// <summary>
+        /// Takes the best banana around <paramref name="worldPos"/> for a choosy picker (monkey workers):
+        /// kinds with <paramref name="priority"/> &lt; 0 are left in the pile, a higher priority beats a shorter
+        /// distance. Searches the same 5 × 5 near cells as <see cref="TryRemoveNearest(Vector3, out Pose, out BananaKind)"/>.
+        /// </summary>
+        public bool TryRemoveBest(Vector3 worldPos, System.Func<BananaKind, int> priority, out Pose pose, out BananaKind kind)
+        {
+            pose = default;
+            kind = BananaKind.Normal;
+            if (_field == null || priority == null) return false;
+            var centre = CellOf(worldPos - transform.position);
+            int bestPrio = -1;
+            float bestDist = float.MaxValue;
+            Vector2Int bestKey = default;
+            List<Matrix4x4> bestList = null;
+            List<int> bestIds = null;
+            int bestIndex = -1, bestGroup = 0;
+            for (int dz = -2; dz <= 2; dz++)
+                for (int dx = -2; dx <= 2; dx++)
+                {
+                    var key = centre + new Vector2Int(dx, dz);
+                    var cell = GetCell(key, true);
+                    var lists = cell.Shell;
+                    for (int g = 0; g < lists.Length; g++)
+                    {
+                        int prio = priority(_kinds.KindOf(g));
+                        if (prio < 0 || prio < bestPrio) continue;
+                        var list = lists[g];
+                        for (int i = 0; i < list.Count; i++)
+                        {
+                            float d = ((Vector3)list[i].GetColumn(3) - worldPos).sqrMagnitude;
+                            if (prio > bestPrio || d < bestDist)
+                            {
+                                bestPrio = prio; bestDist = d; bestKey = key; bestList = list; bestIds = cell.ShellIds[g];
+                                bestIndex = i; bestGroup = g;
+                            }
+                        }
+                    }
+                }
+            if (bestList == null) return false;
+            var m = bestList[bestIndex];
+            pose = new Pose(m.GetColumn(3), m.rotation);
+            kind = _kinds.KindOf(bestGroup);
+            RemoveAt(bestKey, bestList, bestIds, bestIndex, pose);
+            return true;
+        }
+
         private void RemoveAt(Vector2Int key, List<Matrix4x4> list, List<int> ids, int index, Pose pose)
         {
             if (!_removed.TryGetValue(key, out var set)) _removed[key] = set = new HashSet<int>();

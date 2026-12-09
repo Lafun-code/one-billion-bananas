@@ -7,8 +7,9 @@ using UnityEditor;
 namespace BillionBananas.Tests
 {
     /// <summary>
-    /// Structure of the real upgrade tree (Data/Upgrades) and a greedy economy simulation that
-    /// guards the balance table in Docs/Design/Ekonomi.md.
+    /// Structure of the real upgrade tree (Data/Upgrades) and a greedy economy simulation of the hand/vacuum
+    /// game (Docs/Design/Ekonomi.md). The old count-based automation is gone (2026-12-09); the full run to a billion
+    /// comes back once player-built belts, monkeys and the banana processing machines are balanced.
     /// </summary>
     public class UpgradeTreeBalanceTests
     {
@@ -28,7 +29,7 @@ namespace BillionBananas.Tests
         [Test]
         public void Tree_IdsUnique_CellsUnique_PrereqsResolve()
         {
-            Assert.GreaterOrEqual(_defs.Count, 18);
+            Assert.GreaterOrEqual(_defs.Count, 11);
             var cells = new HashSet<string>();
             foreach (var d in _defs.Values)
             {
@@ -43,23 +44,13 @@ namespace BillionBananas.Tests
         }
 
         [Test]
-        public void Simulation_ReachesEveryTierInOrder_AndFinishesInTargetTime()
+        public void Simulation_EarlyGame_VacuumInTheFirstTenMinutes_AndBeltSpeedReachable()
         {
             var sim = new Sim(_defs);
-            var firstBought = sim.Run();
-            string[] order = { "vacuum", "conveyor", "monkey_team", "cannon", "pipeline" };
-            double prev = -1;
-            foreach (string id in order)
-            {
-                Assert.IsTrue(firstBought.ContainsKey(id), id + " never bought");
-                Assert.Greater(firstBought[id], prev, id + " bought out of order");
-                prev = firstBought[id];
-            }
-            double hours = sim.Time / 3600.0;
-            // An optimal greedy bot; real players are slower (walking, aiming), so 3–6 h here ≈ 5–8 h of play.
-            Assert.That(hours, Is.InRange(3.0, 6.0), "finish time " + hours.ToString("0.0") + " h");
+            var firstBought = sim.Run(maxSeconds: 3 * 3600);
+            Assert.IsTrue(firstBought.ContainsKey("vacuum"), "vacuum never bought");
             Assert.Less(firstBought["vacuum"] / 60.0, 12.0, "vacuum within the first ~10 minutes");
-            Assert.That(firstBought["conveyor"] / 60.0, Is.InRange(40.0, 110.0), "conveyor around the 1 h mark");
+            Assert.IsTrue(firstBought.ContainsKey("belt_speed"), "belt speed never affordable in 3 h");
         }
 
         /// <summary>Greedy bot: buys the cheapest available upgrade, moves bananas at a modelled rate.</summary>
@@ -90,11 +81,7 @@ namespace BillionBananas.Tests
                     double walk = 6.0 * 5.0 / Math.Max(1.0, V("vacuum_range"));
                     manual = Math.Max(manual, cap / (cap / power + cap / (2 * power) + walk / Math.Sqrt(V("run_speed") / 5.0)));
                 }
-                return manual
-                       + V("conveyor") * V("conveyor_speed")
-                       + V("monkey_team") * V("monkey_whistle")
-                       + V("cannon") * V("cannon_powder")
-                       + V("pipeline") * V("pipeline_valve");
+                return manual; // belts/monkeys: modelled when they are balanced (processing machines)
             }
 
             private double Value()
@@ -105,11 +92,11 @@ namespace BillionBananas.Tests
                 return v;
             }
 
-            public Dictionary<string, double> Run()
+            public Dictionary<string, double> Run(double maxSeconds = 20 * 3600)
             {
                 var first = new Dictionary<string, double>();
                 double sold = 0, money = 0;
-                while (sold < EconomyState.TotalBananas && Time < 20 * 3600)
+                while (sold < EconomyState.TotalBananas && Time < maxSeconds)
                 {
                     while (true)
                     {
