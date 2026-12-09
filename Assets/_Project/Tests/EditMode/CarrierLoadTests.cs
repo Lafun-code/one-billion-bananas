@@ -65,6 +65,18 @@ namespace BillionBananas.Tests
         }
 
         [Test]
+        public void Remove_TakesUpToCount()
+        {
+            var load = new CarrierLoad(500);
+            load.Add(10);
+            Assert.AreEqual(4L, load.Remove(4));
+            Assert.AreEqual(6L, load.Count);
+            Assert.AreEqual(6L, load.Remove(100));
+            Assert.AreEqual(0L, load.Remove(-3));
+            Assert.AreEqual(0L, load.Count);
+        }
+
+        [Test]
         public void Capacity_NeverNegative_AndRoomNeverNegative()
         {
             var load = new CarrierLoad(100);

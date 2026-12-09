@@ -95,10 +95,14 @@ Shader "BillionBananas/PileSkin"
                 half3 micro = Triplanar(i.positionWS, w, _TileMetres, 0.0);
                 half3 macro = Triplanar(i.positionWS, w, _MacroMetres, 0.9);
                 half3 albedo = lerp(micro, micro * (0.55 + macro * 0.9), _MacroStrength);
+                // Vertex alpha: 1 = textured (far, the skin stands in for bananas), 0 = near the camera, where the
+                // skin only fills the gaps between real bananas: plain shadow colour, no painted fake bananas.
+                half texMix = i.color.a;
+                albedo = lerp(half3(0.34, 0.25, 0.07), albedo, texMix);
                 albedo *= _BaseColor.rgb * i.color.rgb;
 
                 // Surface-gradient bump from the texture brightness (bananas raised, gaps sunk).
-                float hgt = dot(micro, half3(0.3, 0.59, 0.11));
+                float hgt = dot(micro, half3(0.3, 0.59, 0.11)) * texMix;
                 float3 dpdx = ddx(i.positionWS), dpdy = ddy(i.positionWS);
                 float dhdx = ddx(hgt), dhdy = ddy(hgt);
                 float3 r1 = cross(dpdy, n), r2 = cross(n, dpdx);

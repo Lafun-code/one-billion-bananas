@@ -11,7 +11,7 @@ namespace BillionBananas.EditorTools
     /// <summary>
     /// Mountain-scale map (plan Docs/Plans/2026-12-06-dag-yigin.md): rebuilds the island ground (flat radius
     /// <see cref="FlatRadius"/>, shore down to <see cref="ShoreRadius"/>), the ring wall and the sea; moves the work area
-    /// (Royal Pit, throne, terminal, automation, player spawn, bucket, wheelbarrow) south as one block so it sits at the
+    /// (Royal Pit, throne, terminal, automation, player spawn, vacuum) south as one block so it sits at the
     /// mountain's foot again; spreads the other decor radially between the foot and the new shore; sets camera/shadow/
     /// fog distances for the scale. Run once on the old (r ≈ 79 m) layout, after "1 Build Pile Skin".
     /// </summary>
@@ -27,7 +27,7 @@ namespace BillionBananas.EditorTools
         private const float OldPileRadius = 15f, OldFlat = 79f, OldShore = 101f;
 
         private static readonly string[] WorkRoots =
-            { "RoyalPit", "RoyalThrone", "UpgradeTerminal", "Automation", "Player", "Bucket", "Wheelbarrow", "Environment/Decor/WorkArea" };
+            { "RoyalPit", "RoyalThrone", "UpgradeTerminal", "Automation", "Player", "Vacuum", "Environment/Decor/WorkArea" };
 
         [MenuItem("Billion Bananas/Mountain/2 Build Island + Move Layout")]
         public static void Build()

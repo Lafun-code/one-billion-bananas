@@ -33,25 +33,24 @@ namespace BillionBananas.Tests
         }
 
         [Test]
-        public void Bucket_FillAndEmpty_UpdateHeap()
+        public void Vacuum_SuckAndDump_UpdateHeap()
         {
             var rig = TestRig.Create(2);
             try
             {
-                var go = rig.Own(new GameObject("Bucket"));
-                go.AddComponent<BoxCollider>();
+                var go = rig.Own(new GameObject("Vacuum"));
                 var heap = new GameObject("Heap").AddComponent<CarrierBananaVisual>();
                 heap.transform.SetParent(go.transform, false);
-                var bucket = go.AddComponent<Bucket>();
-                bucket.Heap = heap;
-                bucket.Capacity = 50;
-                bucket.Fill(rig.Session, 50);
+                var vac = go.AddComponent<VacuumGun>();
+                vac.Heap = heap;
+                vac.Capacity = 50;
+                vac.Power = 50f;
+                vac.Suck(rig.Session, null, Vector3.zero, 1f);
                 Assert.AreEqual(heap.MaxShown, heap.Shown);
 
-                var boxGo = rig.Own(new GameObject("Box"));
-                var box = boxGo.AddComponent<SellBox>();
+                var box = rig.Own(new GameObject("Box")).AddComponent<SellBox>();
                 box.Session = rig.Session;
-                Assert.AreEqual(50, bucket.EmptyInto(box));
+                vac.Dump(box, 1f); // 2 × power per second → the whole tank
                 Assert.AreEqual(0, heap.Shown);
                 Assert.AreEqual(50L, rig.Session.Economy.BananasSold);
             }

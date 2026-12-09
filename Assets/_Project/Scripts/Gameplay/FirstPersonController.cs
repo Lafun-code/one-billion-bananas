@@ -28,7 +28,7 @@ namespace BillionBananas.Gameplay
 
         public bool InputEnabled => _inputEnabled;
 
-        /// <summary>Set by tools that slow the player down (e.g. pushing the wheelbarrow).</summary>
+        /// <summary>Set by tools that slow the player down (e.g. a heavy tool).</summary>
         public float SpeedMultiplier { get; set; } = 1f;
 
         public float WalkSpeed =>

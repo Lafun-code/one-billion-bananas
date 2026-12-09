@@ -14,16 +14,16 @@
 | Dal | Düğüm | Seviye | İlk maliyet | ×/seviye | Etki | Önkoşul |
 |---|---|---|---|---|---|---|
 | Taşıma | Kucak | 4 | 10 | 1,8 | +1 muz | — |
-| Taşıma | Kova | 1 | 250 | — | 50 muz | Kucak 2 |
-| Taşıma | Büyük Kova | 3 | 300 | 2 | +25 | Kova |
-| Taşıma | El Arabası | 1 | 8.000 | — | 500 muz | Büyük Kova 1 |
-| Taşıma | Büyük Araba | 3 | 20.000 | 2 | +250 | El Arabası |
+| Taşıma | Muz Vakumu | 1 | 250 | — | aleti açar (hazne 60, 25 muz/sn, 5 m) | Kucak 2 |
+| Taşıma | Büyük Hazne | 5 | 300 | 2,4 | hazne ×1,75 (60 → 984) | Vakum |
+| Taşıma | Turbo Motor | 5 | 500 | 2,4 | emme ×1,7 (25 → 355/sn; boşaltma 2×) | Vakum |
+| Taşıma | Uzun Hortum | 3 | 1.500 | 2,5 | menzil +1,5 m (5 → 9,5) | Turbo Motor |
 | Köle | Spor Ayakkabı | 3 | 40 | 2 | koşu +1 | — |
 | Köle | Kol Kası | 3 | 30 | 2 | fırlatma ×1,25 | — |
 | Değer | Olgunlaştırma | 3 | 80 | 5 | ×1,5 | — |
 | Değer | Fiyonklu Ambalaj | 4 | 25.000 | 4 | ×1,25 | Olgunlaştırma 2 |
 | Değer | Kraliyet Mührü | 3 | 20M | 8 | ×1,5 | Ambalaj 2 |
-| Otomasyon | Konveyör Bandı | 1 | 2M | — | 2.000/sn | El Arabası |
+| Otomasyon | Konveyör Bandı | 1 | 2M | — | 2.000/sn | Turbo Motor |
 | Otomasyon | Bant Yağı | 5 | 1,5M | 2,2 | konveyör ×1,35 | Konveyör |
 | Otomasyon | Maymun Ekibi | 5 | 60M | 1,8 | +4.000/sn | Bant Yağı 2 |
 | Otomasyon | Ustabaşı Düdüğü | 4 | 150M | 2,5 | ekipler ×1,3 | Ekip 2 |
@@ -32,20 +32,22 @@
 | Otomasyon | Gizli Boru Hattı | 1 | 6B | — | 1.000.000/sn | Barut 2 |
 | Otomasyon | Petra'nın Vanası | 3 | 8B | 3 | boru ×1,5 | Boru Hattı |
 
-## Simülasyon (optimal bot, el kademeleri: el 0,3/sn/muz, kova 8 sn tur, araba 12 sn tur)
-| An | Bot zamanı | Çukura atılan |
-|---|---|---|
-| Kova | ~7 dk | ~700 |
-| El arabası | ~11 dk | ~5K |
-| Konveyör | ~70 dk | ~630K |
-| İlk maymun ekibi | ~1 sa 45 dk | ~14M |
-| Muz topu | ~3 sa 05 dk | ~125M |
-| Boru hattı | ~3 sa 50 dk | ~800M |
-| **1 milyar (final)** | **~3,9 sa** | |
+## Simülasyon (optimal bot; el 0,3/sn/muz; vakum turu = hazne/güç + hazne/(2×güç) + yürüme 30/menzil sn)
+2026-12-08 vakum güncellemesi ([[Plans/2026-12-08-vakum]]):
 
-Gerçek oyuncu yürür, nişan alır ve optimal almaz; tahmini oynanış **5–8 saat** (Oynanış'taki hedef 6–8 sa). Test aralığı: bot 3–6 sa, kova < 12 dk, konveyör 40–110 dk.
+| An | Bot zamanı |
+|---|---|
+| Muz Vakumu | ~7 dk |
+| Uzun Hortum | ~10 dk |
+| Konveyör | ~82 dk |
+| İlk maymun ekibi | ~2 sa |
+| Muz topu | ~3 sa 15 dk |
+| Boru hattı | ~4 sa 05 dk |
+| **1 milyar (final)** | **~4,1 sa** |
+
+Gerçek oyuncu yürür, nişan alır ve optimal almaz; tahmini oynanış **5–8 saat** (Oynanış'taki hedef 6–8 sa). Test aralığı: bot 3–6 sa, vakum < 12 dk, konveyör 40–110 dk.
 
 ## Açık
-- Erken oyunun bot süresi kısa (kova 7 dk) — canlı oyunda ölçülüp el kademesi oranları güncellenmeli.
+- Erken oyunun bot süresi kısa (vakum 7 dk); vakumun yürüme modeli (30/menzil sn) canlı oyunda ölçülmeli — canlı oyunda ölçülüp el kademesi oranları güncellenmeli.
 - "Çalışkan köle" çarpanı (oyuncu aktifken otomasyon +%X) henüz yok.
 - Efsane (prestige) çarpanı bu tabloya Parça 5'te eklenecek.

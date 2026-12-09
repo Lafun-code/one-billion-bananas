@@ -37,12 +37,12 @@ namespace BillionBananas.EditorTools
 
         private static readonly Row[] Rows =
         {
-            // Taşıma — the manual tiers (1–4).
+            // Taşıma — hands, then the vacuum (Docs/Plans/2026-12-08-vakum.md).
             R("carry", UpgradeBranch.Transport, 0, "Kucak", "Kucağına bir muz daha sığar. Kollar ağrır ama Petra memnun.", 4, 10, 1.8, ValueMode.Add, 1, 1),
-            R("bucket", UpgradeBranch.Transport, 1, "Kova", "Delik değil, sadece biraz paslı. 50 muz alır; çukura boşalt.", 1, 250, 1, ValueMode.Add, 0, 1, "carry", 2),
-            R("bucket_capacity", UpgradeBranch.Transport, 2, "Büyük Kova", "Kovaya +25 muz. Kenarına bant çektik.", 3, 300, 2, ValueMode.Add, 50, 25, "bucket"),
-            R("wheelbarrow", UpgradeBranch.Transport, 3, "El Arabası", "500 muz. Tek tekerlek, çok ego. Rampadan çukura devir.", 1, 8000, 1, ValueMode.Add, 0, 1, "bucket_capacity"),
-            R("wheelbarrow_capacity", UpgradeBranch.Transport, 4, "Büyük Araba", "Arabaya +250 muz. Tekerlek itiraz ediyor.", 3, 20000, 2, ValueMode.Add, 500, 250, "wheelbarrow"),
+            R("vacuum", UpgradeBranch.Transport, 1, "Muz Vakumu", "Yığına tut, muzları içine çeker; çukura tut, püskürtür. Petra buna 'kraliyet süpürgesi' diyor.", 1, 250, 1, ValueMode.Add, 0, 1, "carry", 2),
+            R("vacuum_capacity", UpgradeBranch.Transport, 2, "Büyük Hazne", "Hazne ×1,75. Cam biraz çatlak ama tutuyor.", 5, 300, 2.4, ValueMode.Multiply, 60, 1.75f, "vacuum"),
+            R("vacuum_power", UpgradeBranch.Transport, 3, "Turbo Motor", "Emme gücü ×1,7 (taban 25 muz/sn). Uğultusu muhafızları uyandırıyor.", 5, 500, 2.4, ValueMode.Multiply, 25, 1.7f, "vacuum"),
+            R("vacuum_range", UpgradeBranch.Transport, 4, "Uzun Hortum", "Menzil +1,5 m. Uzaktan çek, uzaktan boşalt.", 3, 1500, 2.5, ValueMode.Add, 5, 1.5f, "vacuum_power"),
 
             // Köle — the body.
             R("run_speed", UpgradeBranch.Slave, 0, "Spor Ayakkabı", "Koşma hızı +1. Ayakkabılar bir muhafızdan 'ödünç' alındı.", 3, 40, 2, ValueMode.Add, 5, 1),
@@ -54,7 +54,7 @@ namespace BillionBananas.EditorTools
             R("royal_seal", UpgradeBranch.Value, 2, "Kraliyet Mührü", "Muz başı ödeme ×1,5. Her muza Petra'nın yüzü basılır. Neden? Sorma.", 3, 2e7, 8, ValueMode.Multiply, 1, 1.5f, "polish", 2),
 
             // Otomasyon — tiers 5–8 (Value = bananas/second added, or a rate multiplier).
-            R("conveyor", UpgradeBranch.Automation, 0, "Konveyör Bandı", "Yığından çukura 2.000 muz/sn. Gıcırdar, ama durmaz.", 1, 2e6, 1, ValueMode.Add, 0, 2000, "wheelbarrow"),
+            R("conveyor", UpgradeBranch.Automation, 0, "Konveyör Bandı", "Yığından çukura 2.000 muz/sn. Gıcırdar, ama durmaz.", 1, 2e6, 1, ValueMode.Add, 0, 2000, "vacuum_power"),
             R("conveyor_speed", UpgradeBranch.Automation, 1, "Bant Yağı", "Konveyör ×1,35. Yağ muz kabuğundan, sorma.", 5, 1.5e6, 2.2, ValueMode.Multiply, 1, 1.35f, "conveyor"),
             R("monkey_team", UpgradeBranch.Automation, 2, "Maymun Ekibi", "+4.000 muz/sn. Yeni köleler geldi; sen artık ustabaşısın.", 5, 6e7, 1.8, ValueMode.Add, 0, 4000, "conveyor_speed", 2),
             R("monkey_whistle", UpgradeBranch.Automation, 3, "Ustabaşı Düdüğü", "Maymun ekipleri ×1,3. Düdük çaldıkça herkes biraz daha hızlı üzülür.", 4, 1.5e8, 2.5, ValueMode.Multiply, 1, 1.3f, "monkey_team", 2),

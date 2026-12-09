@@ -14,13 +14,10 @@ namespace BillionBananas.Gameplay
         public const string PromptHolding = "Sol tık basılı tut: fırlat  ·  Sağ tık: bırak";
         public const string PromptCharging = "Bırak: fırlat!";
         public const string PromptPileEmpty = "Yığın bitti!";
-        public const string PromptBucketFill = "Sol tık: kovayı doldur";
-        public const string PromptBucketFull = "Kova dolu — çukura götür";
-        public const string PromptBucketEmpty = "Sol tık: kovayı çukura boşalt";
-        public const string PromptBucketHolding = "E / Sağ tık: kovayı bırak";
-        public const string PromptWheelbarrowFill = "Sol tık basılı tut: arabayı doldur";
-        public const string PromptWheelbarrowFull = "Araba dolu — çukur rampasına it";
-        public const string PromptWheelbarrowHolding = "Çukur rampasına it  ·  E / Sağ tık: bırak";
+        public const string PromptVacuumSuck = "Sol tık basılı tut: muzları çek";
+        public const string PromptVacuumFull = "Hazne dolu — çukura boşalt";
+        public const string PromptVacuumDump = "Sol tık basılı tut: çukura boşalt";
+        public const string PromptVacuumHolding = "Yığına ya da çukura nişan al  ·  E / Sağ tık: vakumu bırak";
 
         public InputActionAsset Actions;
         public Camera Cam;
@@ -38,12 +35,10 @@ namespace BillionBananas.Gameplay
         public LayerMask InteractMask = Physics.DefaultRaycastLayers;
         [Tooltip("Multiplier for the held-banana stack layout; match the banana prefab scale.")]
         public float HeldSpacing = 2.2f;
-        [Tooltip("Held bucket position relative to HoldAnchor.")]
-        public Vector3 BucketHoldOffset = new Vector3(0.3f, -0.62f, 0.45f);
-        [Tooltip("Pushed wheelbarrow position relative to the player root (feet).")]
-        public Vector3 WheelbarrowHoldOffset = new Vector3(0f, 0.02f, 1.35f);
-        [Tooltip("Walk speed multiplier while pushing the wheelbarrow.")]
-        public float WheelbarrowSpeedMultiplier = 0.8f;
+        [Tooltip("Held vacuum position in camera space (it is parented to the camera, nozzle along the view).")]
+        public Vector3 VacuumHoldOffset = new Vector3(0.3f, -0.5f, 0.62f);
+        [Tooltip("Aiming this close (degrees) to a pit within range dumps into it even if the ray finds no collider.")]
+        public float PitAimAngle = 18f;
 
         private readonly List<Banana> _held = new List<Banana>();
         private readonly List<Banana> _spawnBuffer = new List<Banana>();
@@ -51,9 +46,8 @@ namespace BillionBananas.Gameplay
         private bool _inputEnabled = true;
         private bool _charging;
         private float _chargeStart;
-        private FirstPersonController _mover;
 
-        /// <summary>Bananas came into hand or into the held bucket (count) — feedback only.</summary>
+        /// <summary>Bananas came into hand or into the vacuum (count) — feedback only.</summary>
         public event Action<int> Grabbed;
 
         /// <summary>Held bananas were thrown (count, charge 0..1) — feedback only.</summary>
@@ -63,14 +57,19 @@ namespace BillionBananas.Gameplay
         public float Charge01 { get; private set; }
         public int HeldCount => _held.Count;
         public bool IsCharging => _charging;
-        public Bucket HeldBucket { get; private set; }
-        public Wheelbarrow HeldWheelbarrow { get; private set; }
+        public VacuumGun HeldVacuum { get; private set; }
 
-        /// <summary>The bulk carrier in hand (bucket or wheelbarrow), for the HUD; null if none.</summary>
-        public ICarrier HeldCarrier => HeldBucket != null ? HeldBucket : (ICarrier)HeldWheelbarrow;
+        /// <summary>The bulk carrier in hand (the vacuum), for the HUD; null if none.</summary>
+        public ICarrier HeldCarrier => HeldVacuum;
 
         /// <summary>What the crosshair is on this frame (may be null).</summary>
         public RaycastHit? LookHit { get; private set; }
+
+        /// <summary>The single pile banana under the crosshair this frame (highlighted; taken first).</summary>
+        public BananaPileVisual.Pick? LookPick { get; private set; }
+
+        [Tooltip("How fast a taken banana flies from the pile into the hand (higher = faster).")]
+        public float HoldSnapSpeed = 14f;
 
         public int CarryCapacity =>
             Session != null && CarryUpgrade != null
@@ -86,7 +85,6 @@ namespace BillionBananas.Gameplay
                 _interact = Actions.FindAction("Player/Interact", true);
             }
             if (Cam == null) Cam = GetComponentInChildren<Camera>();
-            _mover = GetComponent<FirstPersonController>();
         }
 
         private void OnEnable()
@@ -102,7 +100,15 @@ namespace BillionBananas.Gameplay
                 _charging = false;
                 Charge01 = 0f;
                 CurrentPrompt = "";
+                LookPick = null;
+                if (Pile != null && Pile.Instances != null) Pile.Instances.SetHighlight(null);
             }
+        }
+
+        private void OnDisable()
+        {
+            LookPick = null;
+            if (Pile != null && Pile.Instances != null) Pile.Instances.SetHighlight(null);
         }
 
         private void Update()
@@ -119,7 +125,6 @@ namespace BillionBananas.Gameplay
             Banana lookBanana = null;
             BananaPile lookPile = null;
             IInteractable lookInteractable = null;
-            SellBox lookSellBox = null;
             if (LookHit.HasValue)
             {
                 var col = LookHit.Value.collider;
@@ -127,19 +132,28 @@ namespace BillionBananas.Gameplay
                 if (b != null && !b.IsHeld && !b.IsSold) lookBanana = b;
                 lookPile = col.GetComponentInParent<BananaPile>();
                 lookInteractable = col.GetComponentInParent<IInteractable>();
-                lookSellBox = col.GetComponentInParent<SellBox>();
-                if (lookSellBox == null) lookSellBox = col.transform.root.GetComponentInChildren<SellBox>();
             }
 
-            if (HeldWheelbarrow != null)
+            // Exact pile banana under the crosshair: in front of anything else the ray hits (loose bananas, props),
+            // but may lie past the pile collider, which sits a little under the visible bananas.
+            LookPick = null;
+            var visual = Pile != null ? Pile.Instances : null;
+            if (visual != null && lookBanana == null && HeldVacuum == null)
             {
-                UpdateWithWheelbarrow(lookPile, lookInteractable);
-                return;
+                bool hitPile = LookHit.HasValue && lookPile != null;
+                float maxDist = LookHit.HasValue && !hitPile ? LookHit.Value.distance : Reach;
+                if (visual.TryPick(camT.position, camT.forward, maxDist, out var pick))
+                {
+                    LookPick = pick;
+                    lookPile = Pile;
+                    lookInteractable = null; // the aimed banana is in front of whatever the ray hit
+                }
             }
+            if (visual != null) visual.SetHighlight(_held.Count < CarryCapacity ? LookPick : null);
 
-            if (HeldBucket != null)
+            if (HeldVacuum != null)
             {
-                UpdateWithBucket(lookPile, lookSellBox, lookInteractable);
+                UpdateWithVacuum(camT, lookInteractable);
                 return;
             }
 
@@ -167,117 +181,123 @@ namespace BillionBananas.Gameplay
             CurrentPrompt = PickPrompt(hasRoom, lookBanana, lookPile, lookInteractable);
         }
 
-        private void UpdateWithBucket(BananaPile lookPile, SellBox lookSellBox, IInteractable lookInteractable)
+        private void UpdateWithVacuum(Transform camT, IInteractable lookInteractable)
         {
             Charge01 = 0f;
             _charging = false;
-            var bucket = HeldBucket;
+            var vac = HeldVacuum;
+            bool otherInteractable = lookInteractable != null && !(lookInteractable is VacuumGun);
 
-            if (_interact.WasPressedThisFrame())
+            // The vacuum reaches further than the hands: its own ray for the pile.
+            BananaPile aimPile = null;
+            Vector3 aimPoint = default;
+            SellBox aimPit = null;
+            if (Physics.Raycast(camT.position, camT.forward, out RaycastHit hit, vac.Range, InteractMask,
+                    QueryTriggerInteraction.Ignore))
             {
-                if (lookInteractable != null && !(lookInteractable is Bucket)) lookInteractable.Interact(this);
-                else DropBucket();
+                aimPile = hit.collider.GetComponentInParent<BananaPile>();
+                aimPoint = hit.point;
+                aimPit = hit.collider.GetComponentInParent<SellBox>();
+                if (aimPit == null) aimPit = hit.collider.transform.root.GetComponentInChildren<SellBox>();
             }
-            else if (_drop.WasPressedThisFrame()) DropBucket();
-            else if (_grab.WasPressedThisFrame())
-            {
-                if (lookPile != null)
-                {
-                    long filled = bucket.Fill(Session, bucket.Capacity - bucket.Count);
-                    if (filled > 0) Grabbed?.Invoke((int)Math.Min(filled, int.MaxValue));
-                }
-                else if (lookSellBox != null) bucket.EmptyInto(lookSellBox);
-            }
-
-            if (HeldBucket == null) { CurrentPrompt = ""; return; }
-            if (lookPile != null)
-                CurrentPrompt = Session != null && Session.Economy.PileRemaining == 0 ? PromptPileEmpty
-                    : bucket.Count < bucket.Capacity ? PromptBucketFill : PromptBucketFull;
-            else if (lookSellBox != null && bucket.Count > 0) CurrentPrompt = PromptBucketEmpty;
-            else if (lookInteractable != null && !(lookInteractable is Bucket)) CurrentPrompt = lookInteractable.Prompt;
-            else CurrentPrompt = PromptBucketHolding;
-        }
-
-        private void UpdateWithWheelbarrow(BananaPile lookPile, IInteractable lookInteractable)
-        {
-            Charge01 = 0f;
-            _charging = false;
-            var wb = HeldWheelbarrow;
-            bool otherInteractable = lookInteractable != null && !(lookInteractable is Wheelbarrow) && !(lookInteractable is Bucket);
+            if (aimPit == null) aimPit = PitInSight(camT, vac.Range);
+            if (aimPit != null) aimPile = null; // the pit wins: it sits right at the foot of the pile
 
             if (_interact.WasPressedThisFrame())
             {
                 if (otherInteractable) lookInteractable.Interact(this);
-                else ReleaseWheelbarrow();
+                else DropVacuum();
             }
-            else if (_drop.WasPressedThisFrame()) ReleaseWheelbarrow();
-            else if (lookPile != null && _grab.IsPressed()) wb.FillFor(Session, Time.deltaTime);
-            else wb.StopFilling();
+            else if (_drop.WasPressedThisFrame()) DropVacuum();
+            else if (_grab.IsPressed())
+            {
+                if (aimPit != null) vac.Dump(aimPit, Time.deltaTime);
+                else
+                {
+                    if (aimPile != null && vac.Room > 0)
+                    {
+                        long n = vac.Suck(Session, aimPile.Instances, aimPoint, Time.deltaTime);
+                        if (n > 0) _suckedSinceEvent += n;
+                    }
+                    int loose = vac.PullLoose(Pile != null ? Pile.Pool : null, camT.position, camT.forward, Time.deltaTime);
+                    _suckedSinceEvent += loose;
+                }
+                _grabEventTimer += Time.deltaTime;
+                if (_grabEventTimer >= 0.3f) FlushGrabEvent();
+            }
+            else
+            {
+                vac.StopUsing();
+                FlushGrabEvent();
+            }
 
-            if (HeldWheelbarrow == null) { CurrentPrompt = ""; return; }
-            if (lookPile != null)
+            if (HeldVacuum == null) { CurrentPrompt = ""; return; }
+            if (aimPit != null)
+                CurrentPrompt = vac.Count > 0 ? PromptVacuumDump : PromptVacuumHolding;
+            else if (aimPile != null)
                 CurrentPrompt = Session != null && Session.Economy.PileRemaining == 0 ? PromptPileEmpty
-                    : wb.IsFull ? PromptWheelbarrowFull : PromptWheelbarrowFill;
+                    : vac.IsFull ? PromptVacuumFull : PromptVacuumSuck;
             else if (otherInteractable) CurrentPrompt = lookInteractable.Prompt;
-            else CurrentPrompt = PromptWheelbarrowHolding;
+            else CurrentPrompt = vac.IsFull ? PromptVacuumFull : PromptVacuumHolding;
         }
 
-        /// <summary>Grabs the wheelbarrow handles; bananas and a bucket in hand are put down first.</summary>
-        public void PickUpWheelbarrow(Wheelbarrow wb)
+        private long _suckedSinceEvent;
+        private float _grabEventTimer;
+        private SellBox[] _pits;
+
+        /// <summary>Grabbed feedback for the vacuum in packets (not every frame).</summary>
+        private void FlushGrabEvent()
         {
-            if (wb == null || HeldWheelbarrow != null || wb.IsHeld) return;
+            _grabEventTimer = 0f;
+            if (_suckedSinceEvent <= 0) return;
+            int n = (int)Math.Min(_suckedSinceEvent, int.MaxValue);
+            _suckedSinceEvent = 0;
+            Grabbed?.Invoke(n);
+        }
+
+        /// <summary>A pit whose centre lies within <paramref name="range"/> and close to the crosshair.</summary>
+        private SellBox PitInSight(Transform camT, float range)
+        {
+            if (_pits == null) _pits = FindObjectsByType<SellBox>(FindObjectsInactive.Exclude);
+            float cos = Mathf.Cos(PitAimAngle * Mathf.Deg2Rad);
+            foreach (var pit in _pits)
+            {
+                if (pit == null || !pit.isActiveAndEnabled) continue;
+                Vector3 to = pit.transform.position - camT.position;
+                float d = to.magnitude;
+                if (d <= range + 2f && d > 0.01f && Vector3.Dot(to / d, camT.forward) >= cos) return pit;
+            }
+            return null;
+        }
+
+        /// <summary>Picks up the vacuum; bananas in hand are dropped first.</summary>
+        public void PickUpVacuum(VacuumGun vac)
+        {
+            if (vac == null || HeldVacuum != null || vac.IsHeld) return;
             DropAll();
-            if (HeldBucket != null) DropBucket();
-            HeldWheelbarrow = wb;
-            wb.SetHeld(true, transform);
-            wb.transform.localPosition = WheelbarrowHoldOffset;
-            wb.transform.localRotation = Quaternion.identity;
-            if (_mover != null) _mover.SpeedMultiplier = WheelbarrowSpeedMultiplier;
+            HeldVacuum = vac;
+            Transform parent = Cam != null ? Cam.transform : HoldAnchor;
+            vac.SetHeld(true, parent);
+            vac.transform.localPosition = VacuumHoldOffset;
+            // Nozzle slightly inwards so the stream meets the crosshair a few metres ahead.
+            vac.transform.localRotation = Quaternion.Euler(-2f, -5f, 0f);
         }
 
-        /// <summary>Lets go of the wheelbarrow in front of the player (pulled back from walls); it keeps its contents.</summary>
-        public void ReleaseWheelbarrow()
+        /// <summary>Puts the held vacuum down in front of the player; it keeps its contents.</summary>
+        public void DropVacuum()
         {
-            var wb = HeldWheelbarrow;
-            if (wb == null) return;
-            HeldWheelbarrow = null;
-            if (_mover != null) _mover.SpeedMultiplier = 1f;
-            Vector3 origin = transform.position + Vector3.up * 0.5f;
-            float distance = WheelbarrowHoldOffset.z;
-            if (Physics.SphereCast(origin, 0.4f, transform.forward, out RaycastHit hit, distance, InteractMask,
-                    QueryTriggerInteraction.Ignore))
-                distance = Mathf.Max(0f, hit.distance - 0.05f);
-            wb.SetHeld(false, null); // after the cast: re-enabled colliders must not hit themselves
-            Vector3 spot = transform.position + transform.forward * distance;
-            spot.y = transform.position.y + WheelbarrowHoldOffset.y;
-            wb.transform.SetPositionAndRotation(spot, Quaternion.Euler(0f, transform.eulerAngles.y, 0f));
-        }
-
-        /// <summary>Picks up a bucket; bananas in hand are dropped first.</summary>
-        public void PickUpBucket(Bucket bucket)
-        {
-            if (bucket == null || HeldBucket != null || HeldWheelbarrow != null || bucket.IsHeld) return;
-            DropAll();
-            HeldBucket = bucket;
-            bucket.SetHeld(true, HoldAnchor);
-            bucket.transform.localPosition = BucketHoldOffset;
-            bucket.transform.localRotation = Quaternion.identity;
-        }
-
-        /// <summary>Puts the held bucket down in front of the player; it keeps its contents.</summary>
-        public void DropBucket()
-        {
-            var bucket = HeldBucket;
-            if (bucket == null) return;
-            HeldBucket = null;
-            // Keep the drop point in front of any wall so the bucket is not pushed out of the map.
+            var vac = HeldVacuum;
+            if (vac == null) return;
+            HeldVacuum = null;
+            FlushGrabEvent();
+            // Keep the drop point in front of any wall so the vacuum is not pushed out of the map.
             Vector3 origin = transform.position + Vector3.up * 0.6f;
             float distance = 0.9f;
             if (Physics.SphereCast(origin, 0.3f, transform.forward, out RaycastHit hit, distance, InteractMask,
                     QueryTriggerInteraction.Ignore))
                 distance = Mathf.Max(0f, hit.distance - 0.05f);
-            bucket.SetHeld(false, null); // after the cast: re-enabled colliders must not hit themselves
-            bucket.transform.SetPositionAndRotation(origin + transform.forward * distance,
+            vac.SetHeld(false, null); // after the cast: re-enabled colliders must not hit themselves
+            vac.transform.SetPositionAndRotation(origin + transform.forward * distance,
                 Quaternion.Euler(0f, transform.eulerAngles.y, 0f));
         }
 
@@ -298,8 +318,8 @@ namespace BillionBananas.Gameplay
             if (pile == null) return 0;
             _spawnBuffer.Clear();
             int room = CarryCapacity - _held.Count;
-            int taken = LookHit.HasValue
-                ? pile.Take(room, _spawnBuffer, LookHit.Value.point)
+            int taken = LookPick.HasValue && pile == Pile ? pile.Take(room, _spawnBuffer, LookPick.Value)
+                : LookHit.HasValue ? pile.Take(room, _spawnBuffer, LookHit.Value.point)
                 : pile.Take(room, _spawnBuffer);
             foreach (var b in _spawnBuffer) Hold(b);
             _spawnBuffer.Clear();
@@ -311,17 +331,21 @@ namespace BillionBananas.Gameplay
         {
             b.SetHeld(true);
             b.transform.SetParent(HoldAnchor, true);
-            _held.Add(b);
-            LayoutHeld();
+            _held.Add(b); // LateUpdate eases it into its hand slot: it visibly flies there from the pile
         }
 
-        private void LayoutHeld()
+        private void LateUpdate()
         {
+            if (_held.Count == 0) return;
+            float k = 1f - Mathf.Exp(-HoldSnapSpeed * Time.deltaTime);
             for (int i = 0; i < _held.Count; i++)
             {
+                if (_held[i] == null) continue;
                 var t = _held[i].transform;
-                t.localPosition = new Vector3((i % 3 - 1) * 0.09f, (i / 3) * 0.07f, (i % 2) * 0.03f) * HeldSpacing;
-                t.localRotation = Quaternion.Euler(0f, 0f, (i % 3 - 1) * 12f);
+                var pos = new Vector3((i % 3 - 1) * 0.09f, (i / 3) * 0.07f, (i % 2) * 0.03f) * HeldSpacing;
+                var rot = Quaternion.Euler(0f, 0f, (i % 3 - 1) * 12f);
+                t.localPosition = Vector3.Lerp(t.localPosition, pos, k);
+                t.localRotation = Quaternion.Slerp(t.localRotation, rot, k);
             }
         }
 

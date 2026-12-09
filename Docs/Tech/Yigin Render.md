@@ -62,3 +62,15 @@ Yığın R 60 / H 40 m'lik bir dağ oldu; her yere instanced muz (~500k+) çizme
 - Ölçüm (Editor 1920×1080): dağın üstünde ~57k yakın muzla ort. 7,96–8,53 ms; doğuşta 3,3 ms; yığınsız ~2,7 ms.
 - Sınırlar: aşama değişiminde alan yeniden üretilir (çukurlar sıfırlanır); kova/araba doldurma görseli kazmıyor (sadece elle alım); odak tek kamera (Camera.main), diğer kameralarda deri itilmez.
 
+
+## Bütün dağ gerçek muz (2026-12-07)
+
+Kullanıcı isteği: yığındaki her muz fiziksel olarak görünsün, dağ "dokulu/karartılmış kütle" gibi durmasın.
+
+- **Uzak muz katmanı** (`BananaPileVisual.Far.cs`, shader `BillionBananas/BananaFar`, `Materials/M_BananaFar.mat`): kabuk bandındaki (yüzeyin 0,35 m altı) *bütün* muzlar dağın her yerinde gerçek instance. Yakın hücrelerle aynı tohumlu muzlar (`Generate`), 4×4 hücrelik (10 m) karolarda `GraphicsBuffer`'a yazılır (konum + paketli hücre/renk grubu, quaternion; 32 B/muz) ve `Graphics.RenderMeshPrimitives` ile çizilir. Bütün dağ ≈ 448k muz.
+- **Yakın/uzak sınırı:** hücre merkezinin kameraya yatay uzaklığı `NearCutRadius` (14 m) altındaysa yakın sistem (tam mesh, 8 m içinde tüm yığın), değilse uzak katman çizer. Shader aynı hücre-merkezi testini yapar → çift çizim ya da boşluk yok.
+- **LOD:** karo kameraya 24 m'den (`FarTopOnlyDistance`) yakınsa bütün kabuk bandı, 3×5'lik pürüzsüz muz (22 vertex); uzaktaysa sadece her sütunun en üst muzu (alttakiler zaten görünmez), 2×3'lük muz (11 vertex). Uçlar vertex renginde koyu. Karo başına frustum testi.
+- **Üretim:** karolar odak kameraya en yakından başlayarak, play'de kare başına 3 ms bütçeyle üretilir (açılışta ~1 sn). Kazı/alım ilgili karoyu kirli işaretler, yeniden üretilir.
+- **Deri** artık her yerde kabuk bandının altında; sadece muz aralarını doldurur (renk `NearSkinTint` 0,9/0,78/0,5 × lekeler) ve dağın gölgesini düşürür.
+- **Tuzak:** `GetMainLight().distanceAttenuation` per-object ışık verisidir (`unity_LightData`), `RenderMeshPrimitives`'te 0 gelir → muzlar sadece ortam ışığı alıp zeytin rengi görünüyordu. Uzak shader'da bu çarpan yok. Gölge örneği ışık yönünde 1 m kaydırılır (deri gölgesi altındaki muzlara sızmasın).
+- Ölçüm (Editor 1920×1080): doğuşta 3,88 ms; dağın üstünde 40k yakın + 448k uzak muzla 8,64 ms; yığınsız 2,77 ms.

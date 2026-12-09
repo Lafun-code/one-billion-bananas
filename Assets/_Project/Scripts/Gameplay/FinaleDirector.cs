@@ -173,8 +173,7 @@ namespace BillionBananas.Gameplay
             if (Hands != null)
             {
                 Hands.DropAll();
-                if (Hands.HeldWheelbarrow != null) Hands.ReleaseWheelbarrow();
-                if (Hands.HeldBucket != null) Hands.DropBucket();
+                if (Hands.HeldVacuum != null) Hands.DropVacuum();
                 Hands.SetInputEnabled(false);
             }
             if (Player != null)

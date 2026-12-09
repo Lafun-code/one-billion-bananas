@@ -157,7 +157,7 @@ namespace BillionBananas.Gameplay
             if (_pile != null)
             {
                 Vector3 pp = _player != null ? _player.transform.position : Vector3.zero;
-                GUILayout.Label($"Yakın muz: {_pile.InstanceCount:N0}   Kazılan: {(_pile.Field != null ? _pile.Field.DugVolume : 0f):F1} m³\n" +
+                GUILayout.Label($"Yakın muz: {_pile.InstanceCount:N0}   Uzak muz: {_pile.FarInstanceCount:N0}\nKazılan: {(_pile.Field != null ? _pile.Field.DugVolume : 0f):F1} m³\n" +
                                 $"Dağ: zirve {_pile.PeakHeight:F1} m, etek {_pile.FootRadius:F0} m\n" +
                                 $"Oyuncu: ({pp.x:F0}, {pp.y:F1}, {pp.z:F0})", label);
             }

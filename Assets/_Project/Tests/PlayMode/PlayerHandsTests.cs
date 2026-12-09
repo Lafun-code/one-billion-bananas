@@ -44,6 +44,8 @@ namespace BillionBananas.Tests
         {
             Assert.AreEqual(1, _hands.TakeFromPile(_pile));
             var banana = _hands.HoldAnchor.GetChild(0);
+            yield return new WaitForSeconds(0.6f); // the banana flies from the pile into the hand first
+
 
             // Move every rendered frame, like a walking player (CharacterController moves the root each Update).
             for (int frame = 0; frame < 40; frame++)

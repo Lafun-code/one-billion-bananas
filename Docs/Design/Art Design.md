@@ -28,7 +28,8 @@ Tüm renkler sRGB hex; Unity'de linear color space'te doğru girilmeli. Palet ay
 | Yeşil (ham) | `#8DBB3F` | Yeni/ucuz muz |
 | Sarı (standart) | `#FFD83A` | Ana muz rengi |
 | Olgun (turuncu-sarı) | `#FFB92E` | Değeri yüksek |
-| Altın (nadir) | `#FFC700` + emissive `#FFE066` | Hafif parıltı, sparkle VFX |
+| Altın (nadir) | `#FFC700` + emissive `#FFB800` ×0,3, metalik 0,6 | Hafif parıltı (ilk denemede `#FFE066` ×0,9 bloom'la krem rengine kaçtı), sparkle VFX sonra |
+| Zümrüt (çok nadir) | `#0E8A50` + emissive `#14C774` ×0,18, smoothness 0,85 | Köşeli kristal mesh, altın sap; 2026-12-09 |
 | Sap / uç | `#5B3A1E` | Koyu kahve |
 | Gölge tonu (muz) | `#D9A316` | Toon gölge rengi |
 
@@ -92,6 +93,7 @@ Binlerce rigidbody muz için en kritik bölüm. Ayrıntılı fizik/sayı limitle
 - Renk: **MaterialPropertyBlock** ile `_BaseColor` (yeşil/sarı/olgun/altın) — **veya** hiç dokunmadan instance başına **per-instance data** (DOTS değil; Graphics.DrawMeshInstanced için MPB array). Karar: [[Tech/Optimizasyon]] ile birlikte (açık soru).
 - Vertex color: R = sap maskesi, G = gölge/AO ipucu, B = rezerve. Ana renk shader'da `_BaseColor` ile çarpılır.
 - Altın muz: ek emissive + shader'da hafif parıltı animasyonu (ucuz sin). Nadir olduğu için ayrı materyal kabul edilebilir.
+- **Karar (2026-12-09):** türler ayrı materyal (`BananaUnripe` / `BananaGolden` / `BananaEmerald`), `Data/BananaKindArt.asset`'te toplanır. Her instanced görsel normal tint gruplarından sonra tür başına bir grup daha çizer (`KindGroups`); uzak yığın katmanı (`BananaFar`) tür rengini ve parıltısını `_Tints[g].a` ile alır. Zümrüt kendi mesh'ini (`SM_BananaEmerald_LOD0/1`) kullanır.
 - Dokusuz (veya 4x4 palet dokusu); alpha/transparency yok.
 
 ### Fizik
@@ -124,7 +126,7 @@ Tek harita, büyür. Alan genişlemeleri yeni modüler parçaların açılmasıy
 | Satış kutusu / giriş hunisi | Büyük renkli hedef alanı, muz atınca ışıklanır |
 | Upgrade tezgahı / terminal | Tek bakışta ayırt edilir (kendine ait renk + ikon) |
 | Tabela: **"Monkey Banana Co."** (geçici ad) | Kalın, oyuncu okuyabilir; logo: muz yiyen/şapkalı maymun silueti |
-| Alet kiti | Kova, el arabası, konveyör (bant), sandık, varil, kasa — upgrade'lerle gelir |
+| Alet kiti | Muz vakumu (mor-altın gövde, cam hazne, yeşil hortum), konveyör (bant), sandık, varil, kasa — upgrade'lerle gelir |
 | İskele/rıhtım | Genişleme; deniz kenarı ve teknelere bağlanır |
 | Küçük detaylar | Çit, bayrak/flama, lamba, kum torbası, kabuk, kasa |
 
@@ -146,7 +148,7 @@ Sadece atmosfer: gezinir, bir şeylere oturur, tepki verir/yorum yapar; mekanik 
 ## 9. Oyuncu görünümü (FPS view model)
 - **Eller:** **Maymun elleri** (oyuncu bir maymun, [[Hikaye/Oyun Hikayesi]]); kolda köle iş kıyafeti: yama yapılmış iş yeleği + numaralı bez rozet. (Eski not: şirket üniforması, marka turuncusu `#E8622C`.)
 - **Poligon:** ~1500–2500 üçgen kol+el; sadece FP kamerada çizilir (ayrı layer / render ayrımı).
-- **Animasyon:** Idle, kavra, taşı (iki el), fırlat, kova/el arabası tutma, kazma/toplama, yürüme sallanması. Hafif sway/bob.
+- **Animasyon:** Idle, kavra, taşı (iki el), fırlat, vakum tutma, kazma/toplama, yürüme sallanması. Hafif sway/bob.
 - **Co-op ayrımı:** Üniforma yelek/şapka/eldiven rengi oyuncuya göre değişir (bkz. §3). Dışarıdan görünen karakterin düşük poligon tam gövde modeli (~1500 üçgen) ve şapkası vardır; FP view model ile dışarıdan görünen model farklı mesh.
 - **Kişiselleştirme (sonra):** şapka, rozet, maymun kuyruğu (şaka), isim etiketi.
 - **Taşınan muz:** Elde yüksek detay (LOD0) + hafif ağırlık animasyonu.
@@ -156,7 +158,7 @@ Sadece atmosfer: gezinir, bir şeylere oturur, tepki verir/yorum yapar; mekanik 
 - **Font:** Kalın, yuvarlak, eğlenceli display font (örn. Lilita One / Fredoka benzeri, SIL OFL lisanslı olanlar). Sayılar için okunur rakam seti (tabular).
 - **Para sayacı:** Sol üst/üst orta, **çok büyük**, para ikonu + sayı. Artışta kısa "pop" ölçeklenme + yeşil `+$` kayan yazı. Büyük sayılar kısaltmalı (1.2K, 3.4M, 5.6B).
 - **Muz sayacı (hedefe doğru):** Alt ya da üst bant: `Satılan muz: 12.345 / 1.000.000.000` + ince ilerleme çubuğu. Sarı çubuk, kilometre taşlarında (%1, %10, %25, %50, %75, %100) işaretçi ve kutlama.
-- **Taşıma göstergesi:** Elde/sepette kaç muz (kova doluluk çubuğu).
+- **Taşıma göstergesi:** Elde/sepette kaç muz (vakum haznesi: sayı + camdan görünen muzlar).
 - **Crosshair:** Küçük nokta/halka; etkileşilebilir nesneye bakınca büyür/renk değişir + kısa isim ("Sat", "Al").
 - **Upgrade ağacı:** Düğüm tabanlı, yatay/dikey dallanan; düğümler yuvarlak/altıgen kartlar, ikonlu. Durumlar: **Kilitli** (gri `#9AA3AD`), **Satın alınabilir** (parlak, nabız), **Alınmış** (marka/yeşil tik). Düğüm üstünde fiyat, kısa açıklama; hover'da detay. Yollar kabloya/dala benzeyen kalın çizgiler. Dallar: Taşıma, Satış, Otomasyon, Alan, Maymun/Mağaza (taslak).
 - **Menüler:** Ana menü sahnede (plaj arka plan, kamera yavaşça dönen), ayar/ses/grafik, kayıt slotları.
@@ -210,7 +212,7 @@ Kurallar: İngilizce, PascalCase, boşluksuz; varyantlar sonek (`_A`, `_B`, `_LO
 - [ ] Muz renk varyantları: MaterialPropertyBlock mı, per-instance data / vertex color mu? ([[Tech/Optimizasyon]] ile karar)
 - [ ] Dev yığın: mesh swap mi, blend shape mi, shader tabanlı mı? Satıldıkça nasıl küçülür?
 - [ ] Toon shader: Shader Graph mı, elle HLSL mi? Outline (kenar çizgisi) olacak mı?
-- [x] Modelleri nasıl üreteceğiz? → Çevre için şimdilik ücretsiz itch.io paketleri ([[Assets/Tropikal Assetler]]); muz prosedürel kalıyor. Maymun ve karakterler hâlâ açık.
+- [x] Modelleri nasıl üreteceğiz? → Çevre için şimdilik ücretsiz itch.io paketleri ([[Assets/Tropikal Assetler]]); yakın muz mesh'leri Blender'da (2026-12-09, [[Tech/Muz Modeli]]), uzak katman prosedürel. Maymun ve karakterler hâlâ açık.
 - [ ] Font seçimi ve lisansı; Türkçe karakter desteği (ğ, ş, ı, İ)
 - [ ] Muz türleri sayısı (yeşil/sarı/olgun/altın dışında)? Muz tarağı (3'lü) gerekli mi?
 - [ ] Co-op'ta oyuncu renkleri: sabit mi seçilebilir mi?

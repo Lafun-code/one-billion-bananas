@@ -31,6 +31,8 @@ namespace BillionBananas.Tests
             yield return UnityEngine.SceneManagement.SceneManager.LoadSceneAsync("Beach_Prototype");
             var visual = Object.FindAnyObjectByType<BananaPileVisual>();
             Assert.IsNotNull(visual);
+            // Let the far banana layer finish generating (startup work, not steady-state frame time).
+            for (int i = 0; i < 2000 && visual.FarDirtyTiles > 0; i++) yield return null;
 
             var with = new float[2];
             yield return Measure(240, with);
@@ -49,14 +51,14 @@ namespace BillionBananas.Tests
                 player.SetLook(20f, -8f);
                 yield return Measure(240, onMountain);
             }
-            int near = visual.InstanceCount;
+            int near = visual.InstanceCount, far = visual.FarInstanceCount;
             visual.enabled = false;
             var without = new float[2];
             yield return Measure(240, without);
             visual.enabled = true;
 
             Debug.Log($"[Perf] Beach_Prototype {Screen.width}x{Screen.height}: at spawn avg {with[0]:F2} ms (worst {with[1]:F2}) | " +
-                      $"on the mountain ({near} near instances) avg {onMountain[0]:F2} ms (worst {onMountain[1]:F2}) | " +
+                      $"on the mountain ({near} near + {far} far instances) avg {onMountain[0]:F2} ms (worst {onMountain[1]:F2}) | " +
                       $"without pile avg {without[0]:F2} ms (worst {without[1]:F2})");
             Assert.Less(with[0], 50f, "average frame time with the pile");
             Assert.Less(onMountain[0], 50f, "average frame time standing on the mountain");

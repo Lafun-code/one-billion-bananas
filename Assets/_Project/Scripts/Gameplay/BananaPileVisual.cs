@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using BillionBananas.Core;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -7,14 +8,14 @@ namespace BillionBananas.Gameplay
     /// <summary>
     /// The banana mountain (2026-12 "dağ" rework, plan Docs/Plans/2026-12-06-dag-yigin.md).
     /// <list type="bullet">
-    /// <item><b>Far:</b> one banana-textured skin mesh over a <see cref="PileHeightField"/> (shape from
-    /// <see cref="PileShape.MountainHeight"/>), split into chunks and drawn with Graphics.RenderMesh. Cheap at any
-    /// distance; casts the mountain's shadow.</item>
-    /// <item><b>Near:</b> around each camera, real instanced bananas generated per small xz cell from a seeded hash:
-    /// every cell is a set of vertical banana columns, and a banana is drawn when it lies in the band just under the
-    /// current surface (shell band up to <see cref="ShellDrawRadius"/>, the whole stack within
-    /// <see cref="DeepDrawRadius"/>). Around the focus camera the skin is pushed down below that stack and tinted
-    /// dark, so gaps between bananas read as shadow, not as a flat texture.</item>
+    /// <item><b>Skin:</b> one banana-textured mesh over a <see cref="PileHeightField"/> (shape from
+    /// <see cref="PileShape.MountainHeight"/>), split into chunks, sunk below the banana shell band: it only fills the
+    /// gaps between bananas and casts the mountain's shadow.</item>
+    /// <item><b>Bananas:</b> every banana of the shell band is a real instance, generated per small xz cell from a
+    /// seeded hash (vertical banana columns; a banana is shown when it lies in the band just under the current
+    /// surface). Near the camera (flat &lt; <see cref="NearCutRadius"/>) with the full mesh and, within
+    /// <see cref="DeepDrawRadius"/>, the whole stack; beyond that the far layer (BananaPileVisual.Far.cs) draws the
+    /// same bananas over the whole mountain on the GPU.</item>
     /// <item><b>Digging:</b> <see cref="TryRemoveNearest"/> removes the nearest banana for good (remembered per cell)
     /// and removes its volume from the height field: a spot dug often becomes a crater in the skin (visible from
     /// afar), the collider and the banana band (deeper bananas show up in it).</item>
@@ -23,7 +24,7 @@ namespace BillionBananas.Gameplay
     /// The pile is assumed unrotated and unscaled (pile-local = world offset from transform.position).
     /// </summary>
     [ExecuteAlways]
-    public sealed class BananaPileVisual : MonoBehaviour
+    public sealed partial class BananaPileVisual : MonoBehaviour
     {
         private const int BatchSize = 1023;
         private const int IdLayers = 4096; // banana id = column * IdLayers + layer
@@ -33,6 +34,8 @@ namespace BillionBananas.Gameplay
         public Material[] BodyMaterials = new Material[0];
         [Tooltip("Submesh 1 (stem/tip).")]
         public Material TipMaterial;
+        [Tooltip("Unripe / golden / emerald look; each pile banana's kind is rolled from its seed (empty = all normal).")]
+        public BananaKindArt KindArt;
         public float Scale = 1f;
         public int Seed = 12345;
         [Tooltip("Instanced bananas cast shadows (the skin casts the mountain shadow either way).")]
@@ -50,7 +53,7 @@ namespace BillionBananas.Gameplay
         public Material SkinMaterial;
         public bool SkinShadows = true;
         [Tooltip("Skin vertex tint where bananas are drawn above it (gaps read as shadow).")]
-        public Color NearSkinTint = new Color(0.62f, 0.52f, 0.32f);
+        public Color NearSkinTint = new Color(0.9f, 0.78f, 0.5f);
         [Tooltip("Darkening of hollows / brightening of crests on the skin (per 1/m curvature).")]
         public float CavityShading = 0.6f;
         [Tooltip("Skin depth below the surface where no instanced bananas are drawn.")]
@@ -64,16 +67,14 @@ namespace BillionBananas.Gameplay
         [Tooltip("Banana columns per m² (xz). Volume density = ColumnDensity / LayerSpacing.")]
         public float ColumnDensity = 12f;
         public float LayerSpacing = 0.13f;
-        [Tooltip("Banana band drawn up to ShellDrawRadius (m below the surface).")]
+        [Tooltip("Banana band shown everywhere (m below the surface); only this band can be taken.")]
         public float ShellDepth = 0.35f;
         [Tooltip("Full banana stack drawn near the camera (m below the surface).")]
         public float StackDepth = 1.15f;
         public float NearCellSize = 2.5f;
         public float DeepDrawRadius = 8f;
-        [Tooltip("Beyond this the cheap 2-segment banana mesh is used.")]
+        [Tooltip("Unused (2026-12-09): near cells always use the full mesh; the far layer starts at NearCutRadius.")]
         public float FullMeshRadius = 11f;
-        public float ShellFadeStart = 15f;
-        public float ShellDrawRadius = 21f;
         [Tooltip("Extra skin depth below the deepest drawn banana.")]
         public float CoreGap = 0.08f;
 
@@ -83,19 +84,24 @@ namespace BillionBananas.Gameplay
         [Tooltip("Heap volume per banana (m³); ≈ LayerSpacing / ColumnDensity.")]
         public float BananaVolume = 0.011f;
 
+        /// <summary>A taken banana stays gone while it is this close under the current surface (m).</summary>
+        public float TakenHiddenDepth => Mathf.Max(0.03f, LayerSpacing) * 1.5f;
+
         // ---------------------------------------------------------------- state
         private sealed class NearCell
         {
             public Vector3 Centre; // pile-local
             public bool HasDeep;
             public int LastUsed;
-            public List<Matrix4x4>[] Shell, Deep;
-            public List<int>[] ShellIds, DeepIds;
+            // Shell: the takeable top band. Wall: the rest of the drawn band (steep slopes, crater walls), drawn like
+            // the shell but never taken by TryRemoveNearest. Deep: the stack under it, drawn near the camera only.
+            public List<Matrix4x4>[] Shell, Wall, Deep;
+            public List<int>[] ShellIds, WallIds, DeepIds;
 
             public NearCell(int groups)
             {
-                Shell = New<Matrix4x4>(groups); Deep = New<Matrix4x4>(groups);
-                ShellIds = New<int>(groups); DeepIds = New<int>(groups);
+                Shell = New<Matrix4x4>(groups); Wall = New<Matrix4x4>(groups); Deep = New<Matrix4x4>(groups);
+                ShellIds = New<int>(groups); WallIds = New<int>(groups); DeepIds = New<int>(groups);
             }
 
             public int Count
@@ -103,7 +109,7 @@ namespace BillionBananas.Gameplay
                 get
                 {
                     int n = 0;
-                    for (int g = 0; g < Shell.Length; g++) n += Shell[g].Count + Deep[g].Count;
+                    for (int g = 0; g < Shell.Length; g++) n += Shell[g].Count + Wall[g].Count + Deep[g].Count;
                     return n;
                 }
             }
@@ -145,6 +151,7 @@ namespace BillionBananas.Gameplay
         private readonly Dictionary<Camera, DrawCache> _caches = new Dictionary<Camera, DrawCache>();
         private int _version;
         private int _groupCount = 1;
+        private KindGroups _kinds;
 
         private float _shapeScale = 1f;
         private bool _single;
@@ -251,6 +258,7 @@ namespace BillionBananas.Gameplay
         {
             RenderPipelineManager.beginCameraRendering -= OnBeginCamera;
             DestroyColliders();
+            DestroyFarTiles();
         }
 
         private void OnDestroy()
@@ -259,6 +267,10 @@ namespace BillionBananas.Gameplay
             DestroyColliders();
             Kill(_fallbackMesh);
             Kill(_farMesh);
+            Kill(_runtimeHighlight);
+            Kill(_farLod1);
+            Kill(_farLod2);
+            DestroyFarTiles();
         }
 
         private bool _rebuildPending;
@@ -281,7 +293,8 @@ namespace BillionBananas.Gameplay
         public void Rebuild()
         {
             _rebuildPending = false;
-            _groupCount = Mathf.Max(1, BodyMaterials != null ? BodyMaterials.Length : 0);
+            _kinds = new KindGroups(BodyMaterials, KindArt);
+            _groupCount = _kinds.Count;
             _cells.Clear();
             _removed.Clear();
             _cellDig.Clear();
@@ -297,12 +310,14 @@ namespace BillionBananas.Gameplay
             if (_single || s <= 0f)
             {
                 _field = null;
+                DestroyFarTiles();
                 return;
             }
             float R = Mathf.Max(0.05f, Radius * s), H = Mathf.Max(0.05f, Height * s);
             float step = Mathf.Clamp(GridStep * Mathf.Max(0.35f, s), 0.08f, GridStep);
             _field = new PileHeightField(_shape, R, H, step);
             BuildChunks();
+            BuildFarTiles();
             if (Application.isPlaying) BuildColliders();
         }
 
@@ -396,14 +411,14 @@ namespace BillionBananas.Gameplay
         }
 
         /// <summary>Skin depth below the surface at distance <paramref name="d"/> from the focus camera.</summary>
-        private float SkinDepth(float d)
+        private float SkinReach => DeepDrawRadius + 4f;
+
+        /// <summary>1 where the whole banana stack is drawn (skin under it), 0 where only the shell band is.</summary>
+        private float SkinNear(float d)
         {
-            float near = StackDepth + CoreGap, shell = ShellDepth + CoreGap;
-            if (d <= DeepDrawRadius) return near;
-            if (d <= DeepDrawRadius + 3f) return Mathf.Lerp(near, shell, (d - DeepDrawRadius) / 3f);
-            if (d <= ShellFadeStart) return shell;
-            if (d < ShellDrawRadius) return Mathf.Lerp(shell, SkinInset, (d - ShellFadeStart) / Mathf.Max(0.01f, ShellDrawRadius - ShellFadeStart));
-            return SkinInset;
+            if (d <= DeepDrawRadius) return 1f;
+            if (d <= DeepDrawRadius + 3f) return 1f - (d - DeepDrawRadius) / 3f;
+            return 0f; // real bananas (near or far layer) cover the whole mountain
         }
 
         /// <summary>Skin vertices: surface minus a depth that grows near the focus (pile-local), normals, tint.</summary>
@@ -412,6 +427,7 @@ namespace BillionBananas.Gameplay
             const int w = PileHeightField.ChunkSteps + 1;
             float shellDepth = ShellDepth + CoreGap;
             Color nearTint = NearSkinTint;
+            bool dugAny = _field.DugVolume > 0f;
             bool deformed = false;
             int last = _field.Size - 1;
             for (int b = 0, k = 0; b < w; b++)
@@ -423,14 +439,22 @@ namespace BillionBananas.Gameplay
                     int i = ch.I0 + a;
                     float x = _field.VertexX(i);
                     float h = _field.VertexHeight(i, j);
-                    float depth = SkinInset;
+                    float baseDepth = FarMaterial != null ? shellDepth : SkinInset;
+                    float depth = baseDepth, near = 0f;
                     if (useFocus)
                     {
                         float dx = x - focus.x, dy = h - focus.y, dz = z - focus.z;
                         float d2 = dx * dx + dy * dy + dz * dz;
-                        if (d2 < ShellDrawRadius * ShellDrawRadius) depth = SkinDepth(Mathf.Sqrt(d2));
+                        if (d2 < SkinReach * SkinReach) near = SkinNear(Mathf.Sqrt(d2));
+                        if (near > 0f)
+                        {
+                            // Under the whole near stack, which goes 1/ny deeper on slopes and down crater walls.
+                            float ny = Mathf.Max(0.35f, _field.VertexNormal(i, j).y);
+                            float wall = dugAny ? WallExtra(x, z, _field.VertexBase(i, j) - h) : 0f;
+                            depth = Mathf.Lerp(baseDepth, StackDepth / ny + wall + CoreGap, near);
+                        }
                     }
-                    if (depth > SkinInset + 1e-4f) deformed = true;
+                    if (Mathf.Abs(depth - baseDepth) > 1e-4f) deformed = true;
                     ch.V[k] = new Vector3(x, h > 0f ? Mathf.Max(h - depth, -0.05f) : -0.05f, z);
                     ch.N[k] = _field.VertexNormal(i, j);
                     // Riper / greener patches far away; dark (shadow between bananas) where bananas are drawn on top.
@@ -443,9 +467,11 @@ namespace BillionBananas.Gameplay
                                  - 4f * h) / (_field.Step * _field.Step);
                     float cavity = Mathf.Clamp(lap * CavityShading, -0.25f, 0.55f);
                     far *= 1f - cavity;
-                    far.a = 1f;
-                    float t = Mathf.Clamp01((depth - SkinInset) / Mathf.Max(0.01f, shellDepth - SkinInset));
-                    ch.C[k] = Color.Lerp(far, nearTint, t);
+                    // Alpha → PileSkin: 0 where the near bananas are drawn over the skin (plain gap shadow), 1 where
+                    // the skin is seen as bananas itself (textured).
+                    far.a = 1f - near;
+                    // Only the gaps between bananas show the skin: banana-shadow colour, with the same patches.
+                    ch.C[k] = far * nearTint;
                 }
             }
             ch.Deformed = deformed;
@@ -460,7 +486,7 @@ namespace BillionBananas.Gameplay
                 _skinFocus = focus;
                 _skinFocusValid = true;
             }
-            float reach = ShellDrawRadius + 1f;
+            float reach = SkinReach + 1f;
             foreach (var ch in _chunks)
             {
                 if (ch == null) continue;
@@ -557,6 +583,27 @@ namespace BillionBananas.Gameplay
         /// <i>undug</i> surface, and is shown when it lies in the band under the <i>current</i> surface and was not
         /// taken. Digging lowers the surface, so the band (and the crater lining) moves down by itself.
         /// </summary>
+        private static readonly Vector2[] WallDirs =
+        {
+            new Vector2(1f, 0f), new Vector2(-1f, 0f), new Vector2(0f, 1f), new Vector2(0f, -1f),
+            new Vector2(0.7071f, 0.7071f), new Vector2(-0.7071f, -0.7071f), new Vector2(-0.7071f, 0.7071f), new Vector2(0.7071f, -0.7071f),
+        };
+
+        private float WallReach => 2.5f / Mathf.Sqrt(Mathf.Max(1f, ColumnDensity)); // ~2.5 column spacings
+
+        /// <summary>How much deeper than this spot (dug depth <paramref name="selfDug"/>) the pile was dug within
+        /// <see cref="WallReach"/>: a crater wall's bananas (and the skin under them) must reach that much lower.</summary>
+        private float WallExtra(float x, float z, float selfDug)
+        {
+            float r = WallReach, wall = 0f;
+            for (int k = 0; k < 8; k++)
+            {
+                float sx = x + WallDirs[k].x * r, sz = z + WallDirs[k].y * r;
+                wall = Mathf.Max(wall, _field.BaseHeight(sx, sz) - _field.Height(sx, sz) - selfDug);
+            }
+            return wall;
+        }
+
         private NearCell Generate(Vector2Int key, bool deep)
         {
             var cell = new NearCell(_groupCount) { HasDeep = deep };
@@ -568,6 +615,7 @@ namespace BillionBananas.Gameplay
             uint cs = Hash((uint)Seed ^ Hash((uint)key.x * 73856093U ^ (uint)key.y * 19349663U));
             int cols = Mathf.RoundToInt(c * c * ColumnDensity);
             float sp = Mathf.Max(0.03f, LayerSpacing);
+            bool dugAny = _field.DugVolume > 0f;
             Vector3 origin = transform.position;
             Vector3 scale = Vector3.one * Scale;
             for (int col = 0; col < cols; col++)
@@ -580,8 +628,13 @@ namespace BillionBananas.Gameplay
                 float h = _field.Height(x, z);
                 Vector3 n = _field.Normal(x, z);
                 float ny = Mathf.Max(0.35f, n.y);
-                float shellBottom = h - ShellDepth / ny;
-                float bottom = Mathf.Max(0.03f, deep ? h - StackDepth / ny : shellBottom);
+                // Steep crater walls: a column must reach down as far as its neighbours were dug deeper than it,
+                // otherwise the wall face between the rim column and the crater floor has no bananas and the skin
+                // shows through. (Only the dug part counts: the undug slope is already covered by the 1/ny band.)
+                float wall = dugAny ? WallExtra(x, z, hb - h) : 0f;
+                float takeBottom = h - ShellDepth / Mathf.Max(0.7f, n.y);
+                float shellBottom = Mathf.Min(takeBottom, h - ShellDepth / ny - wall);
+                float bottom = Mathf.Max(0.03f, deep ? h - StackDepth / ny - wall : shellBottom);
                 int jFirst = Mathf.Max(0, Mathf.CeilToInt((hb - (h - 0.02f)) / sp - phase));
                 int jLast = Mathf.Min(IdLayers - 1, Mathf.FloorToInt((hb - bottom) / sp - phase));
                 Vector3 t1 = Vector3.Cross(n, Vector3.forward).normalized;
@@ -592,12 +645,15 @@ namespace BillionBananas.Gameplay
                     float y = hb - (phase + j) * sp;
                     if (removed != null && removed.Contains(id))
                     {
-                        // A taken banana now deeper than the shell band would be a hole in the crater floor: the
-                        // height field (which spreads each take as a Gaussian) says that volume is still bananas.
-                        if (y >= shellBottom) continue;
+                        // A taken banana leaves a gap only in the top layers. The height field spreads each take as a
+                        // Gaussian, wider than the bananas actually taken, so deeper gaps add up to bare patches and
+                        // whole bare crater walls (the skin shows): there the height field says the volume is still
+                        // bananas, so they come back (and could be taken again; the count lives in EconomyState).
+                        if (y >= h - TakenHiddenDepth) continue;
                         removed.Remove(id);
                     }
                     bool shell = y >= shellBottom;
+                    bool top = y >= takeBottom;
                     uint b = Hash(h2 ^ ((uint)j * 0x85EBCA6BU));
                     float jx = (U01(b) - 0.5f) * 0.2f; b = Hash(b);
                     float jz = (U01(b) - 0.5f) * 0.2f; b = Hash(b);
@@ -610,9 +666,19 @@ namespace BillionBananas.Gameplay
                     // Tint in patches (riper / greener / browner areas) instead of evenly mixed.
                     float patch = Mathf.PerlinNoise(pos.x * 0.11f + 31.7f, pos.z * 0.11f + pos.y * 0.17f + 7.3f);
                     float pick = Mathf.Clamp01(patch * 1.6f - 0.3f + (U01(b) - 0.5f) * 0.55f);
-                    int g = Mathf.Min(_groupCount - 1, (int)(pick * _groupCount));
+                    int normals = _kinds.Normals;
+                    int g = Mathf.Min(normals - 1, (int)(pick * normals));
+                    if (_kinds.Art != null)
+                    {
+                        // Kind: own hash stream (the pose stays as before); green bananas grow in patches (0–2× share).
+                        uint kb = Hash(b ^ 0x68E31DA4U);
+                        float green = Mathf.PerlinNoise(pos.x * 0.07f + 113.1f, pos.z * 0.07f + pos.y * 0.09f + 57.9f);
+                        var kind = BananaKinds.Roll(U01(kb), Mathf.Clamp01((green - 0.3f) / 0.4f) * 2f);
+                        g = _kinds.GroupOf(kind, g);
+                    }
                     var m = Matrix4x4.TRS(origin + pos, rot, scale);
-                    if (shell) { cell.Shell[g].Add(m); cell.ShellIds[g].Add(id); }
+                    if (top) { cell.Shell[g].Add(m); cell.ShellIds[g].Add(id); }
+                    else if (shell) { cell.Wall[g].Add(m); cell.WallIds[g].Add(id); }
                     else { cell.Deep[g].Add(m); cell.DeepIds[g].Add(id); }
                 }
             }
@@ -621,24 +687,58 @@ namespace BillionBananas.Gameplay
 
         public bool TryFindNearest(Vector3 worldPos, out Pose pose)
         {
-            return FindNearest(worldPos, out pose, out _, out _, out _, out _);
+            return FindNearest(worldPos, out pose, out _, out _, out _, out _, out _);
         }
+
+        /// <summary>
+        /// Kinds of every generated banana (shell, wall and deep stack) in the near cells within
+        /// <paramref name="radius"/> metres of the pile centre — tests / debug.
+        /// </summary>
+        public BananaCounts CountKinds(float radius)
+        {
+            var counts = new BananaCounts();
+            if (_field == null) return counts;
+            float c = Mathf.Max(0.5f, NearCellSize);
+            int r = Mathf.CeilToInt(radius / c);
+            for (int dz = -r; dz <= r; dz++)
+                for (int dx = -r; dx <= r; dx++)
+                {
+                    var cell = Generate(new Vector2Int(dx, dz), true);
+                    for (int g = 0; g < cell.Shell.Length; g++)
+                        counts.Add(_kinds.KindOf(g), cell.Shell[g].Count + cell.Wall[g].Count + cell.Deep[g].Count);
+                }
+            return counts;
+        }
+
+        /// <summary>Kind of the instancing group <paramref name="group"/> (normal tint variants, then the kinds).</summary>
+        public BananaKind KindOfGroup(int group) => _kinds.KindOf(group);
 
         /// <summary>
         /// Takes the banana nearest to <paramref name="worldPos"/> out of the pile for good and digs its volume out of
         /// the height field. Repeated takes at one spot dig a growing crater (lined with deeper bananas).
         /// </summary>
-        public bool TryRemoveNearest(Vector3 worldPos, out Pose pose)
+        public bool TryRemoveNearest(Vector3 worldPos, out Pose pose) => TryRemoveNearest(worldPos, out pose, out _);
+
+        /// <summary>As <see cref="TryRemoveNearest(Vector3, out Pose)"/>; also returns the taken banana's kind.</summary>
+        public bool TryRemoveNearest(Vector3 worldPos, out Pose pose, out BananaKind kind)
         {
-            if (!FindNearest(worldPos, out pose, out var key, out var list, out var ids, out int index)) return false;
+            kind = BananaKind.Normal;
+            if (!FindNearest(worldPos, out pose, out var key, out var list, out var ids, out int index, out int group)) return false;
+            kind = _kinds.KindOf(group);
+            RemoveAt(key, list, ids, index, pose);
+            return true;
+        }
+
+        private void RemoveAt(Vector2Int key, List<Matrix4x4> list, List<int> ids, int index, Pose pose)
+        {
             if (!_removed.TryGetValue(key, out var set)) _removed[key] = set = new HashSet<int>();
             set.Add(ids[index]);
+            MarkFarDirty(key);
             SwapRemove(list, index);
             SwapRemove(ids, index);
             Vector3 local = pose.position - transform.position;
             if (_field.Dig(local.x, local.z, BananaVolume, DigSigma, out var touched)) OnDug(touched);
             _version++;
-            return true;
         }
 
         private void OnDug(RectInt r)
@@ -656,7 +756,7 @@ namespace BillionBananas.Gameplay
                     var key = new Vector2Int(kx, kz);
                     _cellDig.TryGetValue(key, out float acc);
                     acc += amp;
-                    if (acc >= RegenDig) { _cells.Remove(key); acc = 0f; }
+                    if (acc >= RegenDig) { _cells.Remove(key); MarkFarDirty(key); acc = 0f; }
                     _cellDig[key] = acc;
                 }
             // Skin + collider chunks under the dig (a dig can straddle chunk edges; shared edge vertices too).
@@ -691,9 +791,10 @@ namespace BillionBananas.Gameplay
 
         /// <summary>Nearest banana (shell or deep) in the 3×3 cells around the position.</summary>
         private bool FindNearest(Vector3 worldPos, out Pose pose, out Vector2Int bestKey, out List<Matrix4x4> bestList,
-                                 out List<int> bestIds, out int bestIndex)
+                                 out List<int> bestIds, out int bestIndex, out int bestGroup)
         {
             pose = default;
+            bestGroup = 0;
             bestKey = default;
             bestList = null;
             bestIds = null;
@@ -720,7 +821,7 @@ namespace BillionBananas.Gameplay
                                 for (int i = 0; i < list.Count; i++)
                                 {
                                     float d = ((Vector3)list[i].GetColumn(3) - worldPos).sqrMagnitude;
-                                    if (d < best) { best = d; bestKey = key; bestList = list; bestIds = idLists[g]; bestIndex = i; }
+                                    if (d < best) { best = d; bestKey = key; bestList = list; bestIds = idLists[g]; bestIndex = i; bestGroup = g; }
                                 }
                             }
                         }
@@ -791,15 +892,12 @@ namespace BillionBananas.Gameplay
                 return;
             }
             if (_field == null) return;
-            if (_farMesh == null)
-            {
-                _farMesh = ProceduralBananaMesh.Build(2); // 30 triangles, body only: a few pixels big out there
-                _farMesh.hideFlags = HideFlags.HideAndDontSave;
-            }
             var cache = GetDrawCache(cam, camLocal);
-            var bounds = BoundsAround(transform.position + new Vector3(camLocal.x, camLocal.y, camLocal.z), ShellDrawRadius * 2f + 4f);
+            var bounds = BoundsAround(transform.position + new Vector3(camLocal.x, camLocal.y, camLocal.z), NearCutRadius * 2f + 8f);
             DrawLists(cam, mesh, cache.Near, CastShadows, bounds);
-            DrawLists(cam, _farMesh, cache.Far, false, bounds, bodyOnly: true);
+            DrawHighlight(cam, mesh);
+            if (IsFocus(cam)) UpdateFarTiles(camLocal, Application.isPlaying ? FarBuildBudgetMs : 250f);
+            DrawFar(cam, camLocal, true);
         }
 
         private static Bounds BoundsAround(Vector3 c, float size) => new Bounds(c, Vector3.one * size);
@@ -818,8 +916,8 @@ namespace BillionBananas.Gameplay
 
         /// <summary>
         /// Instance lists for <paramref name="cam"/> (camera in unscaled pile-local space): near cells with the full
-        /// mesh (and the whole stack within DeepDrawRadius), farther cells' shell band thinned out toward
-        /// ShellDrawRadius with the cheap mesh. Cached per camera until it moves ~1 m or the pile changes.
+        /// mesh up to NearCutRadius (and the whole stack within DeepDrawRadius). Cached per camera until it moves
+        /// ~1 m or the pile changes.
         /// </summary>
         private DrawCache GetDrawCache(Camera cam, Vector3 camLocal)
         {
@@ -839,16 +937,14 @@ namespace BillionBananas.Gameplay
             foreach (var l in cache.Far) l.Clear();
 
             float flat = new Vector2(camLocal.x, camLocal.z).magnitude;
-            if (flat > _field.FootRadius + ShellDrawRadius + c) return cache;
-            if (camLocal.y - _field.Height(camLocal.x, camLocal.z) > ShellDrawRadius) return cache;
+            if (flat > _field.FootRadius + NearCutRadius + c) return cache;
 
             bool scaled = _drawScale != Vector3.one;
             Matrix4x4 m = DrawMatrix();
             int frame = Time.frameCount;
             var ck = CellOf(camLocal);
-            int reach = Mathf.CeilToInt(ShellDrawRadius / c) + 1;
+            int reach = Mathf.CeilToInt(NearCutRadius / c) + 1;
             float footReach = _field.FootRadius + c;
-            float maxFlat = ShellDrawRadius + c * 0.75f;
             for (int dz = -reach; dz <= reach; dz++)
                 for (int dx = -reach; dx <= reach; dx++)
                 {
@@ -856,25 +952,20 @@ namespace BillionBananas.Gameplay
                     float cx = (key.x + 0.5f) * c, cz = (key.y + 0.5f) * c;
                     if (cx * cx + cz * cz > footReach * footReach) continue;
                     float fx = cx - camLocal.x, fz = cz - camLocal.z;
-                    if (fx * fx + fz * fz > maxFlat * maxFlat) continue;
+                    // Same cell-centre test as the far layer's shader: inside = near system, outside = far layer.
+                    if (fx * fx + fz * fz >= NearCutRadius * NearCutRadius) continue;
                     float cy = _field.Height(cx, cz);
                     float d = Mathf.Sqrt(fx * fx + fz * fz + (cy - camLocal.y) * (cy - camLocal.y));
-                    if (d >= ShellDrawRadius) continue;
                     bool deep = d < DeepDrawRadius;
                     var cell = GetCell(key, deep);
                     cell.LastUsed = frame;
+                    // Always the full mesh inside the cut: a cheaper ring here popped (different silhouette, no
+                    // stem/tip) every time a cell crossed it. Outside the cut the far layer draws the same bananas.
                     for (int g = 0; g < _groupCount; g++)
                     {
-                        if (d < FullMeshRadius)
-                        {
-                            Append(cache.Near[g], cell.Shell[g], cell.Shell[g].Count, scaled, m);
-                            if (deep) Append(cache.Near[g], cell.Deep[g], cell.Deep[g].Count, scaled, m);
-                        }
-                        else
-                        {
-                            float f = 1f - Mathf.SmoothStep(0f, 1f, (d - ShellFadeStart) / Mathf.Max(0.01f, ShellDrawRadius - ShellFadeStart));
-                            Append(cache.Far[g], cell.Shell[g], Mathf.RoundToInt(cell.Shell[g].Count * f), scaled, m);
-                        }
+                        Append(cache.Near[g], cell.Shell[g], cell.Shell[g].Count, scaled, m);
+                        Append(cache.Near[g], cell.Wall[g], cell.Wall[g].Count, scaled, m);
+                        if (deep) Append(cache.Near[g], cell.Deep[g], cell.Deep[g].Count, scaled, m);
                     }
                 }
 
@@ -900,9 +991,11 @@ namespace BillionBananas.Gameplay
             {
                 var list = groups[g];
                 if (list.Count == 0) continue;
-                Material body = BodyMaterials != null && g < BodyMaterials.Length ? BodyMaterials[g] : null;
-                if (body != null) Draw(cam, body, mesh, 0, list, shadows, bounds);
-                if (!bodyOnly && TipMaterial != null && mesh.subMeshCount > 1) Draw(cam, TipMaterial, mesh, 1, list, shadows, bounds);
+                Material body = _kinds.Body(g, BodyMaterials);
+                Material tip = _kinds.Tip(g, TipMaterial);
+                Mesh m = _kinds.MeshFor(g, mesh);
+                if (body != null) Draw(cam, body, m, 0, list, shadows, bounds);
+                if (!bodyOnly && tip != null && m.subMeshCount > 1) Draw(cam, tip, m, 1, list, shadows, bounds);
             }
         }
 

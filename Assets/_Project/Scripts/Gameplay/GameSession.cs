@@ -83,15 +83,35 @@ namespace BillionBananas.Gameplay
 
         public void RequestReturn(long count) => Economy.ReturnToPile(count);
 
-        public void RequestSell(long count)
+        /// <summary>Sells <paramref name="count"/> normal bananas (taken from InFlight).</summary>
+        public void RequestSell(long count) => RequestSell(BananaCounts.Of(BananaKind.Normal, count));
+
+        /// <summary>Sells one banana of <paramref name="kind"/>.</summary>
+        public void RequestSell(BananaKind kind) => RequestSell(BananaCounts.Of(kind, 1));
+
+        /// <summary>Sells a mixed packet: each kind at <see cref="CurrentBananaValue"/> × its multiplier.</summary>
+        public void RequestSell(BananaCounts counts)
         {
-            long before = Economy.BananasSold;
             double value = CurrentBananaValue;
-            Economy.Sell(count, value);
-            long sold = Economy.BananasSold - before;
-            _stats.ByHand += sold;
-            _stats.CoinsEarned += sold * value;
+            for (int k = BananaKinds.Count - 1; k >= 0; k--) // rarest first: a short InFlight never loses them
+            {
+                var kind = (BananaKind)k;
+                long n = counts[kind];
+                if (n <= 0) continue;
+                long before = Economy.BananasSold;
+                double each = value * BananaKinds.ValueMultiplier(kind);
+                Economy.Sell(n, each);
+                long sold = Economy.BananasSold - before;
+                _stats.ByHand += sold;
+                _stats.CoinsEarned += sold * each;
+                if (kind == BananaKind.Golden) _stats.Golden += sold;
+                else if (kind == BananaKind.Emerald) _stats.Emerald += sold;
+                if (sold > 0 && BananaKinds.IsRare(kind)) RareSold?.Invoke(kind, sold);
+            }
         }
+
+        /// <summary>(kind, count) whenever golden / emerald bananas went into the pit (feedback).</summary>
+        public event Action<BananaKind, long> RareSold;
 
         public bool RequestBuyUpgrade(UpgradeDefinition def) => Upgrades.TryBuy(def, Economy);
 
@@ -101,7 +121,8 @@ namespace BillionBananas.Gameplay
         {
             long taken = Economy.TakeFromPile(count);
             if (taken <= 0) return 0;
-            double value = CurrentBananaValue;
+            // Machines move a count, not single bananas: they earn the mean value of a random banana.
+            double value = CurrentBananaValue * BananaKinds.ExpectedMultiplier;
             _stats.ByMachine += taken;
             _stats.CoinsEarned += taken * value;
             Economy.Sell(taken, value);

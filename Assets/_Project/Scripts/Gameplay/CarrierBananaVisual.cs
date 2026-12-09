@@ -1,3 +1,4 @@
+using BillionBananas.Core;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -15,6 +16,8 @@ namespace BillionBananas.Gameplay
         public Material[] BodyMaterials = new Material[0];
         [Tooltip("Submesh 1 (stem/tip).")]
         public Material TipMaterial;
+        [Tooltip("Unripe / golden / emerald look (empty = all normal).")]
+        public BananaKindArt KindArt;
         public int MaxShown = 30;
         [Tooltip("Local centre of the heap floor.")]
         public Vector3 FloorCenter = new Vector3(0f, 0.08f, 0f);
@@ -33,6 +36,9 @@ namespace BillionBananas.Gameplay
         private int[] _counts;
         private int _shown;
         private Mesh _fallback;
+        private BananaCounts _kinds;
+        private bool _hasKinds;
+        private BananaKind[] _shownKinds = new BananaKind[0];
 
         public int Shown => _shown;
 
@@ -57,6 +63,42 @@ namespace BillionBananas.Gameplay
             if (count > 0 && capacity > 0)
                 n = Mathf.Clamp(Mathf.CeilToInt(MaxShown * (float)((double)count / capacity)), 1, MaxShown);
             _shown = n;
+            AssignKinds();
+        }
+
+        /// <summary>
+        /// The real kinds in the carrier (vacuum tank): shown bananas take them proportionally, and every golden /
+        /// emerald one present is shown on top of the heap. Without this call the kinds are rolled per index.
+        /// </summary>
+        public void SetKinds(BananaCounts kinds)
+        {
+            _kinds = kinds;
+            _hasKinds = true;
+            AssignKinds();
+        }
+
+        /// <summary>Kind drawn at heap index <paramref name="i"/> (0 = bottom).</summary>
+        public BananaKind ShownKind(int i) => _hasKinds && i < _shownKinds.Length ? _shownKinds[i] : BananaKind.Normal;
+
+        private void AssignKinds()
+        {
+            if (!_hasKinds) return;
+            if (_shownKinds.Length < Mathf.Max(1, MaxShown)) _shownKinds = new BananaKind[Mathf.Max(1, MaxShown)];
+            int n = _shown;
+            for (int i = 0; i < n; i++) _shownKinds[i] = BananaKind.Normal;
+            long total = _kinds.Total;
+            if (n == 0 || total <= 0) return;
+            int top = n - 1;
+            // Rare ones on top (at most the whole heap), then green ones spread over the rest.
+            for (int k = BananaKinds.Count - 1; k >= (int)BananaKind.Golden; k--)
+                for (long c = _kinds[(BananaKind)k]; c > 0 && top >= 0; c--) _shownKinds[top--] = (BananaKind)k;
+            int green = Mathf.Min(top + 1, Mathf.RoundToInt((float)(n * ((double)_kinds.Unripe / total))));
+            if (green == 0 && _kinds.Unripe > 0 && top >= 0) green = 1;
+            for (int j = 0; j < green; j++)
+            {
+                int i = Mathf.Min(top, Mathf.FloorToInt((j + 0.5f) * (top + 1) / green));
+                _shownKinds[i] = BananaKind.Unripe;
+            }
         }
 
         /// <summary>Deterministic heap layout: index order = bottom to top, so a partial fill looks settled.</summary>
@@ -64,9 +106,9 @@ namespace BillionBananas.Gameplay
         {
             int max = Mathf.Max(1, MaxShown);
             _local = new Matrix4x4[max];
-            int groups = Mathf.Max(1, BodyMaterials != null ? BodyMaterials.Length : 0);
+            int groups = new KindGroups(BodyMaterials, KindArt).Count;
             _world = new Matrix4x4[groups][];
-            for (int g = 0; g < groups; g++) _world[g] = new Matrix4x4[max / groups + 1];
+            for (int g = 0; g < groups; g++) _world[g] = new Matrix4x4[max]; // kinds make the split uneven
             _counts = new int[groups];
             var rng = new System.Random(Seed);
             float top = FillHeight + MoundHeight;
@@ -107,21 +149,26 @@ namespace BillionBananas.Gameplay
             }
 
             Matrix4x4 m = transform.localToWorldMatrix;
+            var kinds = new KindGroups(BodyMaterials, KindArt);
+            if (kinds.Count != _world.Length) Build();
             int groups = _world.Length;
             for (int g = 0; g < groups; g++) _counts[g] = 0;
             for (int i = 0; i < _shown; i++)
             {
-                int g = i % groups;
-                _world[g][_counts[g]++] = m * _local[i]; // tints alternate so every height mixes colours
+                // Tints alternate so every height mixes colours; kinds come from SetKinds or a per-index roll.
+                int g = _hasKinds ? kinds.GroupOf(ShownKind(i), i) : kinds.GroupForIndex(i, Seed);
+                _world[g][_counts[g]++] = m * _local[i];
             }
             var bounds = new Bounds(transform.position, Vector3.one * (Mathf.Max(HalfSize.x, HalfSize.y) * 4f + FillHeight * 3f + 2f));
 
             for (int g = 0; g < groups; g++)
             {
                 if (_counts[g] == 0) continue;
-                Material body = BodyMaterials != null && g < BodyMaterials.Length ? BodyMaterials[g] : null;
-                if (body != null) Draw(cam, body, mesh, 0, _world[g], _counts[g], bounds);
-                if (TipMaterial != null && mesh.subMeshCount > 1) Draw(cam, TipMaterial, mesh, 1, _world[g], _counts[g], bounds);
+                Material body = kinds.Body(g, BodyMaterials);
+                Material tip = kinds.Tip(g, TipMaterial);
+                Mesh km = kinds.MeshFor(g, mesh);
+                if (body != null) Draw(cam, body, km, 0, _world[g], _counts[g], bounds);
+                if (tip != null && km.subMeshCount > 1) Draw(cam, tip, km, 1, _world[g], _counts[g], bounds);
             }
         }
 

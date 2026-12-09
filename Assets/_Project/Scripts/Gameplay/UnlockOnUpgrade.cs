@@ -4,7 +4,7 @@ using UnityEngine;
 namespace BillionBananas.Gameplay
 {
     /// <summary>
-    /// Shows Target once Upgrade reaches Level (e.g. the bucket appears after buying "bucket"). If the level drops
+    /// Shows Target once Upgrade reaches Level (e.g. the vacuum appears after buying "vacuum"). If the level drops
     /// again (prestige "Yeni Köle") the target is put back where it started and hidden.
     /// </summary>
     public sealed class UnlockOnUpgrade : MonoBehaviour

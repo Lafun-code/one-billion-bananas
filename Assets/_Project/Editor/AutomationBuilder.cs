@@ -18,6 +18,7 @@ namespace BillionBananas.EditorTools
 
         private static Mesh _banana;
         private static Material[] _bodies;
+        private static BananaKindArt _kindArt;
         private static Material _tip;
 
         [MenuItem("Billion Bananas/Build Automation In Scene")]
@@ -72,11 +73,12 @@ namespace BillionBananas.EditorTools
 
         private static void LoadBananaLook()
         {
-            var bucket = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Bucket.prefab");
-            var heap = bucket != null ? bucket.GetComponentInChildren<CarrierBananaVisual>(true) : null;
+            var vacuum = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/Vacuum.prefab");
+            var heap = vacuum != null ? vacuum.GetComponentInChildren<CarrierBananaVisual>(true) : null;
             _banana = heap != null ? heap.BananaMesh : null;
             _bodies = heap != null ? heap.BodyMaterials : new Material[0];
             _tip = heap != null ? heap.TipMaterial : null;
+            _kindArt = AssetDatabase.LoadAssetAtPath<BananaKindArt>("Assets/_Project/Data/BananaKindArt.asset");
         }
 
         private static BananaFlowVisual Flow(Transform parent, string name, Vector3[] points, bool arc, float arcHeight,
@@ -88,6 +90,7 @@ namespace BillionBananas.EditorTools
             f.BananaMesh = _banana;
             f.BodyMaterials = _bodies;
             f.TipMaterial = _tip;
+            f.KindArt = _kindArt;
             f.Points = points;
             f.Arc = arc;
             f.ArcHeight = arcHeight;
@@ -209,6 +212,7 @@ namespace BillionBananas.EditorTools
             heap.BananaMesh = _banana;
             heap.BodyMaterials = _bodies;
             heap.TipMaterial = _tip;
+            heap.KindArt = _kindArt;
             heap.MaxShown = 9;
             heap.HalfSize = new Vector2(0.16f, 0.16f);
             heap.FloorCenter = Vector3.zero;
@@ -253,7 +257,7 @@ namespace BillionBananas.EditorTools
             heapGo.transform.SetParent(v, false);
             heapGo.transform.localPosition = new Vector3(-1.35f, 0.75f, -0.6f);
             var heap = heapGo.AddComponent<CarrierBananaVisual>();
-            heap.BananaMesh = _banana; heap.BodyMaterials = _bodies; heap.TipMaterial = _tip;
+            heap.BananaMesh = _banana; heap.BodyMaterials = _bodies; heap.TipMaterial = _tip; heap.KindArt = _kindArt;
             heap.MaxShown = 18; heap.Round = false; heap.HalfSize = new Vector2(0.36f, 0.36f);
             heap.FloorCenter = Vector3.zero; heap.FillHeight = 0.05f; heap.MoundHeight = 0.3f; heap.BananaScale = 2f;
             var fill = heapGo.AddComponent<CarrierAlwaysFull>();

@@ -18,7 +18,7 @@ Ada krallığı **Bananapetria**'ya köle olarak getirilmiş bir **maymunsun**. 
 1. **Elle yapılan iş tatmini** — başta tek tek muz taşımak bilerek yavaş ve fiziksel; her upgrade bu zahmeti hissedilir şekilde azaltır.
 2. **Sayının büyümesi** — "1 → 1.000 → 1.000.000 → 1.000.000.000" tırmanışı oyunun omurgası. Yığının gözle görülür şekilde küçülmesi ödül.
 3. **Absürt krallık mizahı** — kendini çok önemli sanan Muz Kralı Petra, saçma fermanlar, her yerde Petra portresi, propaganda posterleri ("Çukur mutluluktur!"), uyuklayan muhafızlar.
-4. **Coop kaosu** — muz fırlatmak, birbirine çarpmak, aynı el arabasını itmek eğlenceli olmalı.
+4. **Coop kaosu** — muz fırlatmak, birbirine çarpmak, birbirinin vakumladığı muzu kapmak eğlenceli olmalı.
 
 ## Çekirdek döngü
 ```
@@ -46,8 +46,8 @@ Hedef **satılan muz sayısıdır**, para değil. Para sadece akışı büyütme
 | WASD / Shift / Space | Hareket / koş / zıpla |
 | Sol tık | Muz kap; basılı tut → fırlatma gücü dolar, bırak → fırlat |
 | Sağ tık | Elindekini nazikçe bırak |
-| E | Etkileşim (el arabası tut, makineyi çalıştır, upgrade terminali) |
-| 1–4 / tekerlek | Alet değiştir (el, kova, ...) |
+| E | Etkileşim (vakumu al/bırak, makineyi çalıştır, upgrade terminali) |
+| Sol tık basılı (vakumla) | Yığına: çek · Çukura: boşalt |
 | Tab | Upgrade ağacı (kısayol; asıl erişim terminalden) |
 
 ## Muz yığını
@@ -69,8 +69,7 @@ Akışı büyüten asıl merdiven. Her kademe yaklaşık **10 kat** sıçrama; 1
 |---|---|---|---|
 | 1 | **Çıplak el** | Tek muz taşı/fırlat | ~0,5 muz/sn |
 | 2 | **Avuç / kucak** | Aynı anda 5 muz | ~3/sn |
-| 3 | **Kova** | 50 muz; kovayı kutuya boşalt | ~25/sn |
-| 4 | **El arabası** | 500 muz; it, satış rampasına devir (coop'ta 2 kişi daha hızlı) | ~200/sn |
+| 3–4 | **Muz Vakumu** (2026-12-08, kova + el arabasının yerine) | Yığına tut → muzlar uçarak hazneye girer; çukura tut → püskürterek boşaltır. Hazne 60→984, emme 25→355/sn, menzil 5→9,5 m (upgrade). Detay: [[Plans/2026-12-08-vakum]] | ~4→~100/sn |
 | 5 | **Konveyör bandı** | Yığından tezgâha sürekli akış; oyuncu besler/hızlandırır | ~2.000/sn |
 | 6 | **Maymun işçi ekibi** | Satın alınan otomasyon ekipleri; görselde maymunlar taşır | ~20.000/sn |
 | 7 | **Muz topu** | Yığından sahildeki gemiye muz fırlatan dev top | ~200.000/sn |
@@ -85,7 +84,7 @@ Notlar:
 Fiziksel erişim: sahildeki **Şirket Terminali** (maymun logolu eski bir bilgisayar kulübesi). Tab ile kısayol. Coop'ta herkes ortak cüzdandan alabilir.
 
 Dallar:
-- **Taşıma** — yukarıdaki kademeler + kapasite artışları (kova 50→75→100...)
+- **Taşıma** — kucak + Muz Vakumu (hazne, motor gücü, hortum menzili)
 - **Çalışan** — koşma hızı, zıplama, fırlatma gücü/menzili, stamina
 - **Değer** — muz fiyatı: "Olgunlaştırma", "Pazarlama kampanyası", "Fiyonklu ambalaj", "Premium muz" vb. çarpanlar
 - **Otomasyon** — konveyör hızı, maymun ekip sayısı/hızı, muz topu atış hızı
@@ -99,9 +98,19 @@ Kurallar:
 
 ## Muz çeşitleri
 - **Normal muz** — taban değer.
-- **Altın muz** — nadir (öneri: 1/1000), ×100 değer, parlar ve ses çıkarır; coop'ta "kim kapacak" anı.
-- **Ezik muz** — çok sert fırlatılan/ezilen muz ×0,5 değer (hafif ceza, komik).
-- (Sonra) **Yeşil / aşırı olgun** — değer çarpanları, olgunlaştırma upgrade'i ile anlamlanır.
+Karar (2026-12-09, kod: `Core/BananaKind.cs`):
+
+| Tür | Yığındaki pay | Değer | Görünüm |
+|---|---|---|---|
+| **Normal (sarı)** | ~%88 | ×1 | Sarı tonları (mevcut `BodyMaterials`) |
+| **Ham (yeşil)** | %12 ortalama, yamalar hâlinde (yerel 0–2×) | ×0,5 | `#8DBB3F` |
+| **Altın** | 1/5.000 | ×500 | `#FFC700` + altın parıltı (emissive) |
+| **Zümrüt** | 1/100.000 | ×10.000 | Ayrı **köşeli kristal mesh** (Blender), `#0E8A50` + hafif yeşil parıltı, altın sap |
+
+- Ortalama değer ×1,14: denge neredeyse aynı; ham muz hafif ceza, altın/zümrüt "jackpot" anı (coop'ta "kim kapacak").
+- **Tür taşıma:** yığındaki her muzun türü konumundan tohumlu (gördüğün = aldığın). Elle alınan muz türünü fizikli muza taşır; vakum emdiği muzların türünü hazne sayacında tutar (`CarrierLoad.Kinds`), nadir olanlar cam haznede üstte görünür ve boşaltmada önce uçar; satışta her tür kendi çarpanıyla ödenir. Otomasyon sayı bazlı → ortalama değerle satar.
+- Finalde istatistik: çukura atılan altın / zümrüt sayısı.
+- (Sonra) **Olgunlaştırma** upgrade'i ham muzun değerini artırabilir; **ezik muz** şimdilik yok.
 
 ## Harita: sahil
 Tek harita, başlangıçta küçük; **Tesis** upgrade'leri ile kademeli açılır.
@@ -125,8 +134,8 @@ Tek harita, başlangıçta küçük; **Tesis** upgrade'leri ile kademeli açıl�
 ## Süre ve tempo hedefi (taslak)
 | Dönem | Süre (tek oyuncu) | Ne olur |
 |---|---|---|
-| İlk 10 dk | 0–10 dk | El → kucak → kova; ilk 1.000 muz |
-| Erken | ~1 saat | El arabası, ilk tesis, 100.000 muz |
+| İlk 10 dk | 0–10 dk | El → kucak → muz vakumu; ilk 1.000 muz |
+| Erken | ~1 saat | Vakum upgrade'leri, ilk tesis, 100.000 muz |
 | Orta | ~3–4 saat | Konveyör + maymun ekipleri, ~10 milyon |
 | Geç | ~6–8 saat | Muz topu, gemi, ~1 milyar → **final** |
 

@@ -22,7 +22,7 @@ namespace BillionBananas.Core
         public long PileRemaining { get; private set; }
         public long BananasSold { get; private set; }
 
-        /// <summary>Taken from the pile but not yet sold (physics bananas, bucket contents).</summary>
+        /// <summary>Taken from the pile but not yet sold (physics bananas, vacuum tank).</summary>
         public long InFlight { get; private set; }
 
         public double Money { get; private set; }

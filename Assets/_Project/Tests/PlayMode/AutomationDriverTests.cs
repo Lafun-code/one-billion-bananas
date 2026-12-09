@@ -37,7 +37,7 @@ namespace BillionBananas.Tests
                 driver.Tick(1.0);
                 Assert.AreEqual(2000L, session.Economy.BananasSold);
                 Assert.AreEqual(2000L, movedEvents);
-                Assert.AreEqual(2000.0, session.Economy.Money, 1e-6);
+                Assert.AreEqual(2000.0 * BananaKinds.ExpectedMultiplier, session.Economy.Money, 1e-6, "machines earn the mean kind value");
                 Assert.AreEqual(EconomyState.TotalBananas - 2000, session.Economy.PileRemaining);
                 Assert.AreEqual(0L, session.Economy.InFlight);
             }

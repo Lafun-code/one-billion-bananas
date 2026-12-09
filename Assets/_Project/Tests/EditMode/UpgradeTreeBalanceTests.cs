@@ -47,7 +47,7 @@ namespace BillionBananas.Tests
         {
             var sim = new Sim(_defs);
             var firstBought = sim.Run();
-            string[] order = { "bucket", "wheelbarrow", "conveyor", "monkey_team", "cannon", "pipeline" };
+            string[] order = { "vacuum", "conveyor", "monkey_team", "cannon", "pipeline" };
             double prev = -1;
             foreach (string id in order)
             {
@@ -58,7 +58,7 @@ namespace BillionBananas.Tests
             double hours = sim.Time / 3600.0;
             // An optimal greedy bot; real players are slower (walking, aiming), so 3–6 h here ≈ 5–8 h of play.
             Assert.That(hours, Is.InRange(3.0, 6.0), "finish time " + hours.ToString("0.0") + " h");
-            Assert.Less(firstBought["bucket"] / 60.0, 12.0, "bucket within the first ~10 minutes");
+            Assert.Less(firstBought["vacuum"] / 60.0, 12.0, "vacuum within the first ~10 minutes");
             Assert.That(firstBought["conveyor"] / 60.0, Is.InRange(40.0, 110.0), "conveyor around the 1 h mark");
         }
 
@@ -80,12 +80,17 @@ namespace BillionBananas.Tests
 
             private double Rate()
             {
-                // Manual tiers: measured-ish round trips (hand 0,3/s per carried banana, bucket 8 s, wheelbarrow 12 s).
+                // Hands: 0,3/s per carried banana. Vacuum: one cycle = suck a tank (power), dump it (2 × power),
+                // plus walking/aiming between pile and pit (shorter with a longer hose).
                 double body = Math.Sqrt(V("run_speed") / 5.0) * Math.Min(1.5, Math.Sqrt(V("throw_power")));
-                double manual = 0.3 * V("carry");
-                if (L("bucket") > 0) manual = Math.Max(manual, V("bucket_capacity") / 8.0);
-                if (L("wheelbarrow") > 0) manual = Math.Max(manual, V("wheelbarrow_capacity") / 12.0);
-                return manual * body
+                double manual = 0.3 * V("carry") * body;
+                if (L("vacuum") > 0)
+                {
+                    double cap = V("vacuum_capacity"), power = V("vacuum_power");
+                    double walk = 6.0 * 5.0 / Math.Max(1.0, V("vacuum_range"));
+                    manual = Math.Max(manual, cap / (cap / power + cap / (2 * power) + walk / Math.Sqrt(V("run_speed") / 5.0)));
+                }
+                return manual
                        + V("conveyor") * V("conveyor_speed")
                        + V("monkey_team") * V("monkey_whistle")
                        + V("cannon") * V("cannon_powder")

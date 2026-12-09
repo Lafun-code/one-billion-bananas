@@ -1,3 +1,4 @@
+using BillionBananas.Core;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -13,6 +14,8 @@ namespace BillionBananas.Gameplay
         public Mesh BananaMesh;
         public Material[] BodyMaterials = new Material[0];
         public Material TipMaterial;
+        [Tooltip("Unripe / golden / emerald look (empty = all normal).")]
+        public BananaKindArt KindArt;
 
         [Header("Path (local space)")]
         [Tooltip("Polyline points. With Arc on only the first and last are used.")]
@@ -91,9 +94,9 @@ namespace BillionBananas.Gameplay
                 _offsets[i] = new Vector3((float)rng.NextDouble() - 0.5f, (float)rng.NextDouble() * 0.5f, (float)rng.NextDouble() - 0.5f) * Jitter;
                 _rots[i] = Quaternion.Euler((float)rng.NextDouble() * 40f - 20f, (float)rng.NextDouble() * 360f, (float)rng.NextDouble() * 60f - 30f);
             }
-            int groups = Mathf.Max(1, BodyMaterials != null ? BodyMaterials.Length : 0);
+            int groups = new KindGroups(BodyMaterials, KindArt).Count;
             _world = new Matrix4x4[groups][];
-            for (int g = 0; g < groups; g++) _world[g] = new Matrix4x4[max / groups + 1];
+            for (int g = 0; g < groups; g++) _world[g] = new Matrix4x4[max]; // kinds make the split uneven
             _counts = new int[groups];
         }
 
@@ -137,6 +140,8 @@ namespace BillionBananas.Gameplay
             }
 
             Matrix4x4 m = transform.localToWorldMatrix;
+            var kinds = new KindGroups(BodyMaterials, KindArt);
+            if (kinds.Count != _world.Length) Build();
             int groups = _world.Length;
             for (int g = 0; g < groups; g++) _counts[g] = 0;
             float spacing = _length / _shown;
@@ -148,7 +153,7 @@ namespace BillionBananas.Gameplay
                 Vector3 p = AtDistance(d, out Vector3 tangent) + _offsets[i];
                 Quaternion look = tangent.sqrMagnitude > 1e-6f ? Quaternion.LookRotation(tangent) : Quaternion.identity;
                 Quaternion rot = look * _rots[i] * Quaternion.Euler(0f, 0f, Spin * (_time + i));
-                int g = i % groups;
+                int g = kinds.GroupForIndex(i, Seed); // count-only stream: kinds at their real share
                 _world[g][_counts[g]++] = m * Matrix4x4.TRS(p, rot, scale);
             }
 
@@ -157,9 +162,11 @@ namespace BillionBananas.Gameplay
             for (int g = 0; g < groups; g++)
             {
                 if (_counts[g] == 0) continue;
-                Material body = BodyMaterials != null && g < BodyMaterials.Length ? BodyMaterials[g] : null;
-                if (body != null) Draw(cam, body, mesh, 0, _world[g], _counts[g], bounds);
-                if (TipMaterial != null && mesh.subMeshCount > 1) Draw(cam, TipMaterial, mesh, 1, _world[g], _counts[g], bounds);
+                Material body = kinds.Body(g, BodyMaterials);
+                Material tip = kinds.Tip(g, TipMaterial);
+                Mesh km = kinds.MeshFor(g, mesh);
+                if (body != null) Draw(cam, body, km, 0, _world[g], _counts[g], bounds);
+                if (tip != null && km.subMeshCount > 1) Draw(cam, tip, km, 1, _world[g], _counts[g], bounds);
             }
         }
 

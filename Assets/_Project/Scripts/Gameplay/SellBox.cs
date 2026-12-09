@@ -1,4 +1,5 @@
 using System;
+using BillionBananas.Core;
 using UnityEngine;
 
 namespace BillionBananas.Gameplay
@@ -23,16 +24,20 @@ namespace BillionBananas.Gameplay
 
             banana.IsSold = true;
             Vector3 pos = banana.transform.position;
-            if (Session != null) Session.RequestSell(1);
+            if (Session != null) Session.RequestSell(banana.Kind);
             if (Pool != null) Pool.Despawn(banana);
             Sold?.Invoke(1, pos);
         }
 
-        /// <summary>Sells bananas that are only a number (e.g. bucket contents).</summary>
-        public void SellBulk(long count)
+        /// <summary>Sells bananas that are only a number (e.g. vacuum contents).</summary>
+        public void SellBulk(long count) => SellBulk(BananaCounts.Of(BananaKind.Normal, count));
+
+        /// <summary>Sells a mixed packet of count-only bananas (vacuum tank).</summary>
+        public void SellBulk(BananaCounts counts)
         {
+            long count = counts.Total;
             if (count <= 0 || Session == null) return;
-            Session.RequestSell(count);
+            Session.RequestSell(counts);
             Sold?.Invoke(count, transform.position);
         }
     }

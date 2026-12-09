@@ -113,6 +113,7 @@ namespace BillionBananas.UI
                 "Süre: <b>" + RunStats.Duration(s.Seconds) + "</b>\n" +
                 "Elle çukura atılan: <b>" + NumberFormat.Grouped(s.ByHand) + "</b>\n" +
                 "Makinelerle: <b>" + NumberFormat.Grouped(s.ByMachine) + "</b>\n" +
+                "Altın muz: <b>" + NumberFormat.Grouped(s.Golden) + "</b> · Zümrüt muz: <b>" + NumberFormat.Grouped(s.Emerald) + "</b>\n" +
                 "Kazanılan: <b>" + NumberFormat.Money(s.CoinsEarned) + "</b>\n\n" +
                 "<color=#FFD54A>Efsane " + legendsAfter + ": yeni köle muz başı +%" + (25 * legendsAfter) + " kazanır.</color>\n" +
                 "<size=80%><color=#B0A898>Uzakta bir gemi düdüğü…</color></size>";

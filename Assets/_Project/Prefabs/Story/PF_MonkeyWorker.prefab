@@ -270,6 +270,7 @@ MonoBehaviour:
   - {fileID: 2100000, guid: 531fcc4dc1fffcf47acf44a1bacc9d78, type: 2}
   - {fileID: 2100000, guid: db43108da12f0f54e817a70885c9a710, type: 2}
   TipMaterial: {fileID: 2100000, guid: 1770b05b853bed34ea0d47eaff3f361b, type: 2}
+  KindArt: {fileID: 11400000, guid: 1c0ecc406132d7843a57536552de3ddf, type: 2}
   MaxShown: 9
   FloorCenter: {x: 0, y: 0, z: 0}
   HalfSize: {x: 0.16, y: 0.16}

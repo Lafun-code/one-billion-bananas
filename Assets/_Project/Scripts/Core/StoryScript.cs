@@ -65,9 +65,9 @@ namespace BillionBananas.Core
 
         private static readonly Dictionary<string, StoryLine> UpgradeLines = new Dictionary<string, StoryLine>
         {
-            { "bucket", new StoryLine(Petra, "Kova mı? Lüks. Peki.", 2.6f) },
+            { "vacuum", new StoryLine(Petra, "Bir süpürge mi? Kraliyet süpürgesi. Benim süpürgem. Sen sadece tutuyorsun.", 3.6f) },
             { "price", new StoryLine(Petra, "Olgun muz, mutlu kral. Mutlu kral, mutlu… kral.") },
-            { "wheelbarrow", new StoryLine(Petra, "Tekerlek! Atalarımız tekerleği icat ettiğinde… (muhafızlar uyuyakaldı)", 4f) },
+            { "vacuum_power", new StoryLine(Petra, "Daha güçlü motor! Atalarımız motoru icat ettiğinde… (muhafızlar uyuyakaldı)", 4f) },
             { "polish", new StoryLine(Petra, "Fiyonk. Çukura giden muz bile şık olmalı. Neden mi? Sorma.") },
             { "conveyor", new StoryLine(Petra, "Makineler! Daha hızlı, daha… sadık.") },
             { "monkey_team", new StoryLine(Petra, "Daha çok köle, daha çok… mutluluk. Hepimiz için. Özellikle benim için.", 3.8f) },
@@ -116,6 +116,8 @@ namespace BillionBananas.Core
         public double CoinsEarned;
         public long ByHand;
         public long ByMachine;
+        /// <summary>Rare bananas that went into the pit (finale stats).</summary>
+        public long Golden, Emerald;
 
         public void Reset()
         {
@@ -123,6 +125,8 @@ namespace BillionBananas.Core
             CoinsEarned = 0;
             ByHand = 0;
             ByMachine = 0;
+            Golden = 0;
+            Emerald = 0;
         }
 
         /// <summary>"3 sa 12 dk" / "4 dk 05 sn".</summary>
